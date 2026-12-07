@@ -1,0 +1,60 @@
+import bcrypt from 'bcryptjs';
+import { env } from '../config/env.js';
+import { query } from '../config/db.js';
+import { signToken } from '../middlewares/auth.js';
+import { AppError } from '../utils/AppError.js';
+
+const PUBLIC_FIELDS = 'id, nombre, email, rol, activo, created_at';
+const DEFAULT_ROLE = 'usuario';
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function toPublicUser(row) {
+  return { id: row.id, nombre: row.nombre, email: row.email, rol: row.rol };
+}
+
+export async function register({ nombre, email, password }) {
+  const normalizedEmail = String(email).trim().toLowerCase();
+
+  if (!EMAIL_REGEX.test(normalizedEmail)) {
+    throw AppError.badRequest('El email no tiene un formato válido', { field: 'email' });
+  }
+  if (String(password).length < 8) {
+    throw AppError.badRequest('La contraseña debe tener al menos 8 caracteres', { field: 'password' });
+  }
+
+  const existing = await query('SELECT id FROM usuarios WHERE email = ?', [normalizedEmail]);
+  if (existing.length > 0) throw AppError.conflict('El email ya está registrado');
+
+  const passwordHash = await bcrypt.hash(String(password), env.bcryptSaltRounds);
+  // El registro público siempre crea el rol por defecto; los roles elevados se asignan desde la BD o un panel admin.
+  const result = await query(
+    'INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES (?, ?, ?, ?)',
+    [String(nombre).trim(), normalizedEmail, passwordHash, DEFAULT_ROLE],
+  );
+
+  const user = { id: result.insertId, nombre: String(nombre).trim(), email: normalizedEmail, rol: DEFAULT_ROLE };
+  return { user, token: signToken(user) };
+}
+
+export async function login({ email, password }) {
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const rows = await query(
+    'SELECT id, nombre, email, rol, activo, password_hash FROM usuarios WHERE email = ?',
+    [normalizedEmail],
+  );
+  const row = rows[0];
+
+  // Mismo mensaje para email o contraseña incorrectos: no revelar qué cuentas existen.
+  const valid = row && (await bcrypt.compare(String(password), row.password_hash));
+  if (!valid) throw AppError.unauthorized('Credenciales incorrectas');
+  if (!row.activo) throw AppError.forbidden('La cuenta está desactivada');
+
+  const user = toPublicUser(row);
+  return { user, token: signToken(user) };
+}
+
+export async function getProfile(userId) {
+  const rows = await query(`SELECT ${PUBLIC_FIELDS} FROM usuarios WHERE id = ?`, [userId]);
+  if (rows.length === 0) throw AppError.notFound('Usuario no encontrado');
+  return toPublicUser(rows[0]);
+}
