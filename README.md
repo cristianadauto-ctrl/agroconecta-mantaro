@@ -5,7 +5,16 @@
 
 Plataforma web (mobile-first) que conecta a **productores del Valle del Mantaro** con **compradores** (mercados, restaurantes, bodegas): publicación de lotes, pedidos con control de inventario, **trazabilidad por QR**, **precios de referencia oficiales de MIDAGRI** y **alerta de heladas** por zona.
 
-**Demo:** [enlace a video / presentación] · **Plan del equipo:** [`docs/PLAN_HACKATHON.md`](docs/PLAN_HACKATHON.md)
+**Demo:** [enlace a video / presentación] · **Plan del equipo:** [`docs/PLAN_HACKATHON.md`](docs/PLAN_HACKATHON.md) · **Evidencias por competencia (rúbrica):** [`docs/EVIDENCIAS_RUBRICA.md`](docs/EVIDENCIAS_RUBRICA.md)
+
+| Documento | Contenido |
+|-----------|-----------|
+| [`docs/EVIDENCIAS_RUBRICA.md`](docs/EVIDENCIAS_RUBRICA.md) | Las 11 competencias del Track 2 con su evidencia y el recorrido de la demo |
+| [`docs/MODELO_CUANTITATIVO.md`](docs/MODELO_CUANTITATIVO.md) | Modelo de canales de venta, escenarios, indicadores y optimización de la base de datos |
+| [`docs/INFRAESTRUCTURA.md`](docs/INFRAESTRUCTURA.md) | Topología, despliegue, disponibilidad y controles de seguridad |
+| [`docs/PROYECTO_TI.md`](docs/PROYECTO_TI.md) | Objetivos, alcance, costos, viabilidad, actores, ética, innovación y riesgos |
+| [`docs/PRUEBAS_FUNCIONALES.md`](docs/PRUEBAS_FUNCIONALES.md) | 19 pruebas automatizadas, 8 pruebas manuales y bugs corregidos |
+| [`docs/GUIA_DEFENSA.md`](docs/GUIA_DEFENSA.md) | Preparación para la defensa individual (Instrumento 4) |
 
 ---
 
@@ -53,6 +62,9 @@ Fuentes:
 | HU-07 | Como **productor** quiero ver el riesgo de helada de mi zona | Datos Open-Meteo; si falla, la app sigue | ✅ |
 | HU-08 | Como **admin** quiero ver indicadores y logs de integración | Solo rol admin | ✅ |
 | HU-09 | Como **productor** quiero comparar mi precio con el precio oficial | Referencia MIDAGRI-SISAP por kg | ✅ |
+| HU-10 | Como **productor** quiero saber en qué canal gano más y cuál es mi precio mínimo | 3 canales × 3 escenarios; distancias reales; precio de equilibrio | ✅ |
+| HU-11 | Como **admin** quiero indicadores de demanda, cobertura y tiempos, y exportarlos | KPI, gráficos, alerta de cobertura < 7 días, CSV | ✅ |
+| HU-12 | Como **productor mayor** quiero agrandar el texto | Botón A+ que guarda la preferencia | ✅ |
 
 ### 0.5 Modelo de datos
 Esquema completo en [`backend/database/schema.sql`](backend/database/schema.sql).
@@ -75,6 +87,7 @@ Decisiones clave:
 | Fuente / servicio | Para qué | Cómo se integra | Evidencia |
 |-------------------|----------|-----------------|-----------|
 | **Open-Meteo Forecast API** | Temperatura actual, mín./máx. a 3 días y alerta de helada por distrito | En tiempo real vía `httpLogger` (caché de 30 min) | Tabla `logs_integracion` y panel `/admin` |
+| **OSRM (OpenStreetMap)** | Distancia y tiempo reales por carretera de cada distrito a Huancayo y a Lima, para el simulador | En tiempo real vía `httpLogger` (caché permanente; si falla, estimación) | Tabla `logs_integracion` y `/admin` |
 | **Open-Meteo Geocoding (GeoNames)** | Coordenadas y altitud reales de 14 distritos del valle | Consultada el 07/12/2026 → [`zonas-mantaro.json`](backend/database/data/zonas-mantaro.json) | Archivo con la fuente |
 | **MIDAGRI-SISAP (boletines diarios)** | Precios mayoristas oficiales de 17 productos del valle | Transcritos del boletín del 04/12/2026 → [`midagri-gmml-2026-12-04.json`](backend/database/data/midagri-gmml-2026-12-04.json) | Página `/precios` con la fuente |
 | **qrcode** (librería local) | QR que apunta a `/t/<código>` | `GET /api/trazabilidad/:codigo/qr` | QR escaneable |
@@ -82,7 +95,11 @@ Decisiones clave:
 > Los precios MIDAGRI son **mayoristas en Lima** (no son precios en chacra). La app los muestra como referencia, con su fecha y su fuente.
 
 ### 0.7 Pruebas y validación
-**13/13 casos automatizados aprobados** (`npm run test:api`). El script también comprueba concurrencia: lanza 2 pedidos simultáneos que juntos superan el stock y verifica que solo uno pasa. Detalle en [`docs/PRUEBAS_FUNCIONALES.md`](docs/PRUEBAS_FUNCIONALES.md).
+**19/19 casos automatizados aprobados** (`npm run test:api`). Incluyen:
+- Concurrencia: 2 pedidos simultáneos que juntos superan el stock; solo uno pasa.
+- La fórmula del simulador, verificada a mano.
+- El bloqueo por fuerza bruta en el login.
+- Las cabeceras de seguridad. Detalle en [`docs/PRUEBAS_FUNCIONALES.md`](docs/PRUEBAS_FUNCIONALES.md).
 
 ---
 
@@ -118,7 +135,11 @@ Decisiones clave:
 | GET | `/api/clima/:zonaId` | Autenticado | Pronóstico Open-Meteo + alerta de helada |
 | GET | `/api/trazabilidad/:codigo` | **Público** | Origen e historial del lote |
 | GET | `/api/trazabilidad/:codigo/qr` | **Público** | PNG del QR |
-| GET | `/api/admin/resumen` | admin | Indicadores |
+| GET | `/api/simulador/supuestos` | Autenticado | Supuestos por defecto del modelo |
+| POST | `/api/simulador` | productor / admin | Simulación de canales de venta (OSRM + MIDAGRI) |
+| GET | `/api/admin/resumen` | admin | Totales |
+| GET | `/api/admin/indicadores` | admin | KPI, serie diaria, zonas, precio contra referencia, cobertura |
+| GET | `/api/admin/reportes/ventas.csv` | admin | Reporte de ventas para Excel |
 | GET | `/api/logs-integracion` | admin | Auditoría de integraciones |
 
 **Máquina de estados del pedido**
@@ -153,7 +174,7 @@ npm run dev                 # http://localhost:5173
 
 # 3. Pruebas (con el backend corriendo)
 cd backend
-npm run test:api            # 13 casos funcionales
+npm run test:api            # 19 casos funcionales
 ```
 
 ### Usuarios de demostración (ficticios)
@@ -188,6 +209,7 @@ En `backend/.env` pon `PUBLIC_APP_URL=http://<IP-de-tu-PC>:5173` y arranca el fr
 | `JWT_EXPIRES_IN` | `8h` | Vigencia del token |
 | `BCRYPT_SALT_ROUNDS` | `10` | Coste del hash |
 | `PUBLIC_APP_URL` | `http://localhost:5173` | URL a la que apuntan los QR |
+| `SERVE_FRONTEND` | `false` | `true` hace que el backend sirva `frontend/dist` (despliegue en un solo servidor) |
 | `EXTERNAL_API_TIMEOUT_MS` | `10000` | Timeout de APIs externas |
 | `LOG_RESPONSE_MAX_LENGTH` | `500` | Longitud del resumen en el log |
 
@@ -221,7 +243,7 @@ Conforme a la sección 11 de las bases. El detalle por módulo está en [`BITACO
 
 | Herramienta | Finalidad | Módulos |
 |-------------|-----------|---------|
-| Claude Code (Claude Opus 5.5) | Boilerplate, investigación de fuentes MIDAGRI, implementación del dominio, pruebas y documentación | Ver bitácora, entradas 1–9 |
+| Claude Code (Claude Opus 5.5) | Boilerplate, investigación de fuentes MIDAGRI, implementación del dominio, pruebas y documentación | Ver bitácora, entradas 1–11 |
 
 El equipo revisó el código generado, debe poder explicarlo y asume la responsabilidad por su exactitud y seguridad.
 
@@ -241,6 +263,7 @@ Resumen aquí; el detalle verificable está en [`docs/MATRIZ_APORTES.md`](docs/M
 - **Datos:**
   - MIDAGRI-SISAP, boletines diarios del 04/12/2026 (fuente primaria: EMMSA).
   - Open-Meteo, pronóstico y geocodificación (datos CC BY 4.0; geocodificación basada en GeoNames).
+  - OSRM, rutas por carretera (datos © colaboradores de OpenStreetMap, ODbL).
   - OpenStreetMap, enlace al mapa de origen.
 - **Datos ficticios:** los usuarios y lotes de demostración son inventados; no contienen datos personales reales.
 

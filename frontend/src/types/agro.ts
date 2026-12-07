@@ -115,3 +115,76 @@ export interface TrazabilidadPublica {
   productor: string;
   eventos: { tipo: string; descripcion: string; created_at: string }[];
 }
+
+// ---- Simulador de canales de venta ----
+export interface Supuestos {
+  tarifaTonKm: number;
+  mermaPct: number;
+  comisionPct: number;
+  factorAcopiador: number;
+}
+
+export interface SimulacionInput {
+  productoId: number;
+  zonaId: number;
+  cantidadKg: number;
+  precioDirecto: number;
+  precioAcopiador?: number;
+  tarifaTonKm?: number;
+  mermaPct?: number;
+  comisionPct?: number;
+}
+
+export type CanalId = 'acopiador' | 'agroconecta' | 'lima';
+
+export interface CanalResultado {
+  canal: CanalId;
+  nombre: string;
+  bruto: number;
+  costos: number;
+  neto: number;
+  netoPorKg: number;
+}
+
+export interface Ruta {
+  destino: string;
+  km: number;
+  horas: number;
+  fuente: string;
+  estimada: boolean;
+}
+
+export interface Simulacion {
+  entrada: { producto: string; zona: string; cantidadKg: number; precioDirecto: number; precioAcopiador: number };
+  supuestos: { tarifaTonKm: number; mermaPct: number; comisionPct: number; acopiadorEstimado: boolean };
+  rutas: { huancayo: Ruta; lima: Ruta };
+  referencia: { precioHoyKg: number; precio7dKg: number; fecha: string; fuente: string };
+  escenarios: {
+    escenario: 'pesimista' | 'base' | 'optimista';
+    precioLimaKg: number;
+    canales: CanalResultado[];
+    mejorCanal: CanalId;
+    precioEquilibrioDirecto: number;
+  }[];
+  indicadores: { gananciaVsAcopiador: number; gananciaVsAcopiadorPct: number | null; margenSobreReferenciaPct: number };
+  decision: string;
+}
+
+// ---- Indicadores del panel admin ----
+type Num = string | number;
+export interface Indicadores {
+  ventanaDias: number;
+  kpi: {
+    tasaAceptacionPct: number | null;
+    rotacionInventarioPct: number | null;
+    ticketPromedio: number | null;
+    horasRespuesta: number | null;
+    horasEntrega: number | null;
+    kgVendidos: number;
+    montoTotal: number;
+  };
+  serie: { dia: string; pedidos: number; kg: Num; monto: Num }[];
+  porZona: { zona: string; provincia: string; kg: Num; monto: Num }[];
+  precioVsRef: { producto: string; precio_promedio_kg: Num; ref_precio_kg: Num; diferencia_pct: Num; kg: Num }[];
+  cobertura: { producto: string; disponible_kg: Num; demanda_diaria_kg: Num; dias_cobertura: Num | null }[];
+}

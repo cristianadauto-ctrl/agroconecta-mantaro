@@ -24,8 +24,19 @@ Script: [`backend/scripts/test-api.js`](../backend/scripts/test-api.js). Se ejec
 | CP-08 | HU-07 | Integración | Clima de Sicaya | Datos de Open-Meteo + fila en `logs_integracion` | Sicaya 16.8 °C, mínima 7.4 °C, riesgo bajo; log OK | ✅ |
 | CP-10 | HU-08 | Seguridad | Comprador pide `/admin/resumen` | 403 | 403 | ✅ |
 | CP-12 | HU-04 | Positivo | Rechazar pedido de 50 kg | El stock vuelve al valor anterior | OK | ✅ |
+| CP-13 | HU-10 | Cálculo | Simulador: Papa Yungay, Sicaya, 1000 kg, S/ 2.10 | 3 escenarios; neto directo = Q·Pd − flete (verificado a mano) | Sicaya→Lima 282.5 km (OSRM); equilibrio base S/ 2.43 | ✅ |
+| CP-14 | HU-10 | Negativo | Simulador con cantidad −5 | 400 | 400 | ✅ |
+| CP-15 | HU-08 | Analítica | Indicadores del admin | Tasas entre 0 y 100 %; cobertura ≥ 0 | Aceptación 92.5 %, respuesta 4.3 h, rotación 28.3 % | ✅ |
+| CP-16 | HU-08 | Seguridad | CSV de ventas como admin y como comprador | 200 `text/csv` / 403 | 38 filas; comprador 403 | ✅ |
+| CP-17 | RNF | Seguridad | 6 logins fallidos seguidos | 401 ×5 y luego 429 | 401,401,401,401,401,429 | ✅ |
+| CP-18 | RNF | Seguridad | Cabeceras HTTP | `X-Frame-Options`, `nosniff`, sin `X-Powered-By` | OK | ✅ |
 
-**Resultado: 13/13 aprobados.**
+**Resultado: 19/19 aprobados.**
+
+Además se probó a mano el **modo de despliegue en un solo servidor** (`SERVE_FRONTEND=true`, `NODE_ENV=production`, puerto 4100):
+- `/` y `/t/<código>` devuelven la app.
+- `/api/x` devuelve un 404 JSON.
+- Los errores no incluyen el campo `debug`.
 
 ## 2. Pruebas manuales de interfaz (375 px, móvil)
 
@@ -35,13 +46,17 @@ Script: [`backend/scripts/test-api.js`](../backend/scripts/test-api.js). Se ejec
 | UI-02 | Mis lotes → Ver QR → modal con QR descargable | Correcto | ✅ |
 | UI-03 | Página pública `/t/<código>` → origen, altitud, recorrido del lote | Correcto | ✅ |
 | UI-04 | Comprador → Oferta → pedir 50 kg | Mensaje "Pedido #4 enviado"; stock 100 → 50 kg | ✅ |
-| UI-05 | Barra de navegación inferior según el rol | Productor: Inicio, Mis lotes, Pedidos, Precios, Perfil | ✅ |
+| UI-05 | Barra de navegación inferior según el rol | Productor: Inicio, Mis lotes, Pedidos, Simulador, Precios (perfil en la cabecera) | ✅ |
+| UI-06 | Simulador (móvil) → Calcular | Recomendación, distancias OSRM, barras por escenario, tabla y modelo | ✅ |
+| UI-07 | Admin → Indicadores | 6 KPI, serie de 14 días, ventas por zona, precio contra referencia, cobertura con alerta < 7 días | ✅ |
+| UI-08 | Botón A+ y aviso `/privacidad` | El texto se agranda y la preferencia se guarda; el aviso es público | ✅ |
 
 ## 3. Bugs encontrados
 
 | ID | Caso | Descripción | Severidad | Corrección | Re-prueba |
 |----|------|-------------|-----------|------------|-----------|
 | BUG-01 | UI-03 | Las horas del historial salían 5 h atrasadas: MySQL devolvía TIMESTAMP en hora local y el driver lo leía como UTC | Media | Sesión MySQL en UTC (`backend/config/db.js`); fechas del seed en hora de Lima | ✅ |
+| BUG-03 | UI-06 | El simulador mostraba "Sicaya → : 11.1 km": la distancia guardada en caché no incluía el nombre del destino. También salía "(+-16.53%)" con valores negativos | Baja | Destino incluido en la caché (`rutas.service.js`); signo y texto "ganas/pierdes" | ✅ |
 | BUG-02 | CP-08 | El test fallaba si el clima venía de la caché (no hay llamada nueva → no hay log nuevo) | Baja (del test) | El test distingue respuesta en caché | ✅ |
 
 ## 4. Evidencia de integración de servicios

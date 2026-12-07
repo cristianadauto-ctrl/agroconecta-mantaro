@@ -159,6 +159,61 @@ async function main() {
     esperar(antes === despues, `antes ${antes}, después ${despues}`);
   });
 
+  await caso('CP-13', 'Simulador: modelo de canales con OSRM y escenarios MIDAGRI', async () => {
+    const r = await call('POST', '/simulador', {
+      token: productor,
+      body: { productoId: papa.id, zonaId: sicaya.id, cantidadKg: 1000, precioDirecto: 2.1 },
+    });
+    esperar(r.status === 200, `status ${r.status}`);
+    const d = r.json.data;
+    esperar(d.escenarios.length === 3, 'faltan escenarios');
+    const base = d.escenarios.find((e) => e.escenario === 'base');
+    const directo = base.canales.find((c) => c.canal === 'agroconecta');
+    // Verificación manual de la fórmula: ID = Q·Pd − (Q/1000)·T·dH
+    const esperado = 1000 * 2.1 - 1 * d.supuestos.tarifaTonKm * d.rutas.huancayo.km;
+    esperar(Math.abs(directo.neto - esperado) < 0.01, `neto ${directo.neto} ≠ ${esperado}`);
+    return `Sicaya→Lima ${d.rutas.lima.km} km (${d.rutas.lima.fuente}); equilibrio base S/ ${base.precioEquilibrioDirecto}`;
+  });
+
+  await caso('CP-14', 'Simulador rechaza cantidad inválida', async () => {
+    const r = await call('POST', '/simulador', { token: productor, body: { productoId: papa.id, zonaId: sicaya.id, cantidadKg: -5, precioDirecto: 2 } });
+    esperar(r.status === 400, `status ${r.status}`);
+  });
+
+  await caso('CP-15', 'Indicadores del admin coherentes', async () => {
+    const r = await call('GET', '/admin/indicadores', { token: admin });
+    esperar(r.status === 200, `status ${r.status}`);
+    const { kpi, cobertura } = r.json.data;
+    esperar(kpi.tasaAceptacionPct >= 0 && kpi.tasaAceptacionPct <= 100, 'tasa fuera de rango');
+    esperar(kpi.rotacionInventarioPct >= 0 && kpi.rotacionInventarioPct <= 100, 'rotación fuera de rango');
+    esperar(cobertura.every((c) => c.dias_cobertura === null || Number(c.dias_cobertura) >= 0), 'cobertura negativa');
+    return `aceptación ${kpi.tasaAceptacionPct}%, respuesta ${kpi.horasRespuesta} h, rotación ${kpi.rotacionInventarioPct}%`;
+  });
+
+  await caso('CP-16', 'Reporte CSV solo para admin', async () => {
+    const ok = await fetch(`${API}/admin/reportes/ventas.csv`, { headers: { Authorization: `Bearer ${admin}` } });
+    esperar(ok.status === 200 && ok.headers.get('content-type').includes('text/csv'), `admin ${ok.status}`);
+    const lineas = (await ok.text()).trim().split('\n');
+    const no = await fetch(`${API}/admin/reportes/ventas.csv`, { headers: { Authorization: `Bearer ${comprador}` } });
+    esperar(no.status === 403, `comprador ${no.status}`);
+    return `${lineas.length - 1} filas de ventas`;
+  });
+
+  await caso('CP-17', 'Bloqueo tras 5 intentos fallidos de login (fuerza bruta)', async () => {
+    const email = `atacante${Date.now()}@demo.pe`;
+    const estados = [];
+    for (let i = 0; i < 6; i++) estados.push((await call('POST', '/auth/login', { body: { email, password: 'incorrecta' } })).status);
+    esperar(estados.slice(0, 5).every((s) => s === 401) && estados[5] === 429, `estados ${estados}`);
+    return estados.join(',');
+  });
+
+  await caso('CP-18', 'Cabeceras de seguridad presentes', async () => {
+    const res = await fetch(`${API}/health`);
+    esperar(res.headers.get('x-frame-options') === 'DENY', 'falta X-Frame-Options');
+    esperar(res.headers.get('x-content-type-options') === 'nosniff', 'falta nosniff');
+    esperar(!res.headers.get('x-powered-by'), 'expone X-Powered-By');
+  });
+
   console.table(resultados);
   const fallidos = resultados.filter((r) => r.estado.includes('falla')).length;
   console.log(`\n${resultados.length - fallidos}/${resultados.length} casos aprobados`);

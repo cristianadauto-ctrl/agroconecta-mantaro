@@ -66,6 +66,16 @@ export default function RegisterPage() {
         <FormField label="Nombre o razón social" name="nombre" autoComplete="name" required />
         <FormField label="Email" name="email" type="email" autoComplete="email" required />
         <FormField label="Contraseña (mín. 8)" name="password" type="password" minLength={8} autoComplete="new-password" required />
+        <label className="flex items-start gap-2 text-sm text-slate-600">
+          <input type="checkbox" required className="mt-1 size-4 accent-brand-600" />
+          <span>
+            Acepto el{' '}
+            <Link to="/privacidad" className="text-brand-700 underline">
+              aviso de privacidad
+            </Link>
+            : solo se usan mi nombre y correo para operar en la plataforma.
+          </span>
+        </label>
         <Alert message={error} />
         <Button type="submit" loading={loading}>
           Registrarme

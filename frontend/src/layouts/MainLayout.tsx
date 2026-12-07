@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { NAV_ITEMS } from './navigation';
@@ -36,8 +37,14 @@ export default function MainLayout() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-slate-500 sm:inline">{user?.nombre}</span>
+          <div className="flex items-center gap-2">
+            <BotonTextoGrande />
+            <NavLink to="/perfil" aria-label="Mi perfil" className="max-w-40 truncate text-sm text-slate-500 underline-offset-2 hover:underline">
+              <span className="sm:hidden" aria-hidden>
+                👤
+              </span>
+              <span className="hidden sm:inline">{user?.nombre}</span>
+            </NavLink>
             <button
               type="button"
               onClick={logout}
@@ -80,5 +87,28 @@ export default function MainLayout() {
         </ul>
       </nav>
     </div>
+  );
+}
+
+/**
+ * Accesibilidad: agranda todo el texto de la app (los tamaños de Tailwind usan rem).
+ * Pensado para productores mayores o con baja visión que usan el celular en el campo.
+ */
+function BotonTextoGrande() {
+  const [grande, setGrande] = useState(() => localStorage.getItem('texto_grande') === '1');
+  useEffect(() => {
+    document.documentElement.style.fontSize = grande ? '118.75%' : '';
+    localStorage.setItem('texto_grande', grande ? '1' : '0');
+  }, [grande]);
+  return (
+    <button
+      type="button"
+      onClick={() => setGrande((g) => !g)}
+      aria-pressed={grande}
+      aria-label={grande ? 'Usar texto normal' : 'Agrandar el texto'}
+      className={`rounded-lg border px-2 py-1 text-sm font-semibold ${grande ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-200 text-slate-600'}`}
+    >
+      A+
+    </button>
   );
 }

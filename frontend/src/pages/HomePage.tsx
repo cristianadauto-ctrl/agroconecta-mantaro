@@ -89,6 +89,9 @@ function InicioProductor() {
       <Link to="/mis-lotes" className="block rounded-xl bg-brand-600 px-4 py-3 text-center font-medium text-white">
         Publicar o gestionar mis lotes
       </Link>
+      <Link to="/simulador" className="block rounded-xl border border-slate-300 bg-white px-4 py-3 text-center font-medium">
+        🧮 ¿Dónde me conviene vender? Usa el simulador
+      </Link>
     </>
   );
 }

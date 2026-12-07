@@ -34,6 +34,8 @@ export const env = Object.freeze({
   bcryptSaltRounds: toInt(process.env.BCRYPT_SALT_ROUNDS, 10),
 
   // URL pública del frontend: los QR de trazabilidad apuntan a `${publicAppUrl}/t/<codigo>`
+  // true → el backend sirve frontend/dist (despliegue en un solo servidor/puerto)
+  serveFrontend: process.env.SERVE_FRONTEND === 'true',
   publicAppUrl: (process.env.PUBLIC_APP_URL ?? 'http://localhost:5173').replace(/\/$/, ''),
 
   externalApiTimeoutMs: toInt(process.env.EXTERNAL_API_TIMEOUT_MS, 10000),

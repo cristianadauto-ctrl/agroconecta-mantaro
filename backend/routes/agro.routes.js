@@ -11,7 +11,8 @@ import { requireFields } from '../middlewares/validate.js';
  *  productor .......... GET  /lotes/mios · POST /lotes · PATCH /lotes/:id/estado
  *  comprador .......... POST /pedidos
  *  productor/comprador  PATCH /pedidos/:id/estado (el service valida quién puede cada transición)
- *  admin .............. GET  /admin/resumen
+ *  productor/admin .... POST /simulador
+ *  admin .............. GET  /admin/resumen, /admin/indicadores, /admin/reportes/ventas.csv
  */
 const router = Router();
 const auth = authenticate;
@@ -47,7 +48,19 @@ router.patch('/pedidos/:id/estado', auth, authorize('productor', 'comprador'), r
 // Clima (integración Open-Meteo)
 router.get('/clima/:zonaId', auth, c.climaZona);
 
+// Simulador de canales de venta (OSRM + precios MIDAGRI)
+router.get('/simulador/supuestos', auth, c.supuestosSimulador);
+router.post(
+  '/simulador',
+  auth,
+  authorize('productor', 'admin'),
+  requireFields('productoId', 'zonaId', 'cantidadKg', 'precioDirecto'),
+  c.simularVenta,
+);
+
 // Admin
 router.get('/admin/resumen', auth, authorize('admin'), c.resumenAdmin);
+router.get('/admin/indicadores', auth, authorize('admin'), c.indicadoresAdmin);
+router.get('/admin/reportes/ventas.csv', auth, authorize('admin'), c.reporteVentasCsv);
 
 export default router;

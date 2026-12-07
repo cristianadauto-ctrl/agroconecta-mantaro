@@ -91,6 +91,7 @@ export function Select({
   children,
   name,
   required,
+  defaultValue,
 }: {
   label: string;
   value?: string | number;
@@ -98,6 +99,7 @@ export function Select({
   children: ReactNode;
   name?: string;
   required?: boolean;
+  defaultValue?: string | number;
 }) {
   return (
     <label className="block">
@@ -106,6 +108,7 @@ export function Select({
         name={name}
         required={required}
         value={value}
+        defaultValue={defaultValue}
         onChange={onChange ? (e) => onChange(e.target.value) : undefined}
         className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
       >

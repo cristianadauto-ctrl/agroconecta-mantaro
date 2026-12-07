@@ -17,6 +17,9 @@ Cada fila corresponde a un módulo importante generado o modificado con asistenc
 | 8 | 2026-12-07 | [Integrante] | Claude Code — Claude Opus 5.5 | `frontend/src/pages/*`, `frontend/src/components/agro.tsx`, `frontend/src/api/agro.ts` | Generación | Pantallas por rol: oferta, mis lotes + QR, pedidos, precios, trazabilidad pública, inicio con clima, admin | Pendiente |
 | 9 | 2026-12-07 | [Integrante] | Claude Code — Claude Opus 5.5 | `backend/scripts/test-api.js`, `docs/PRUEBAS_FUNCIONALES.md`, `README.md` | Pruebas / Documentación | 13 pruebas de API (incluida la concurrencia), recorrido de la interfaz en el navegador y corrección del desfase horario (BUG-01) | Pendiente |
 
+| 10 | 2026-12-07 | [Integrante] | Claude Code — Claude Opus 5.5 | `backend/services/simulador.service.js`, `rutas.service.js`, `indicadores.service.js`, `middlewares/security.js`, `scripts/seed.js`, `frontend/src/pages/SimuladorPage.tsx`, `AdminPage.tsx`, `PrivacidadPage.tsx` | Generación | Cerrar brechas frente a la rúbrica del Track 2: modelo cuantitativo de canales (CE01), integración OSRM, indicadores y CSV (CES02/CG05), seguridad y despliegue (CES03), privacidad y accesibilidad (CG04) | Pendiente: verificar a mano el ejemplo del simulador |
+| 11 | 2026-12-07 | [Integrante] | Claude Code — Claude Opus 5.5 | `docs/EVIDENCIAS_RUBRICA.md`, `MODELO_CUANTITATIVO.md`, `INFRAESTRUCTURA.md`, `PROYECTO_TI.md`, `GUIA_DEFENSA.md` | Documentación | Relacionar cada competencia de la rúbrica con su evidencia y preparar la defensa individual | Pendiente: cotizar los costos de PROYECTO_TI §3 |
+
 ### Tipos
 Ideación · Generación · Modificación · Revisión · Depuración · Documentación · Pruebas
 

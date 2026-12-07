@@ -11,6 +11,8 @@ import MisLotesPage from './pages/MisLotesPage';
 import PedidosPage from './pages/PedidosPage';
 import PreciosPage from './pages/PreciosPage';
 import TrazabilidadPage from './pages/TrazabilidadPage';
+import SimuladorPage from './pages/SimuladorPage';
+import PrivacidadPage from './pages/PrivacidadPage';
 import UnauthorizedPage from './pages/UnauthorizedPage';
 import NotFoundPage from './pages/NotFoundPage';
 
@@ -22,6 +24,7 @@ export default function App() {
       <Route path="/registro" element={<RegisterPage />} />
       <Route path="/no-autorizado" element={<UnauthorizedPage />} />
       <Route path="/t/:codigo" element={<TrazabilidadPage />} />
+      <Route path="/privacidad" element={<PrivacidadPage />} />
 
       {/* Privadas: cualquier usuario autenticado */}
       <Route element={<ProtectedRoute />}>
@@ -38,6 +41,9 @@ export default function App() {
           </Route>
           <Route element={<ProtectedRoute roles={['productor', 'comprador']} />}>
             <Route path="pedidos" element={<PedidosPage />} />
+          </Route>
+          <Route element={<ProtectedRoute roles={['productor', 'admin']} />}>
+            <Route path="simulador" element={<SimuladorPage />} />
           </Route>
           <Route element={<ProtectedRoute roles={['admin']} />}>
             <Route path="admin" element={<AdminPage />} />

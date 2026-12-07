@@ -140,7 +140,34 @@ CREATE TABLE IF NOT EXISTS eventos_trazabilidad (
   created_at   TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_eventos_lote (lote_id, created_at),
+  KEY idx_eventos_pedido (pedido_id, tipo),
   CONSTRAINT fk_evento_lote    FOREIGN KEY (lote_id)    REFERENCES lotes(id),
   CONSTRAINT fk_evento_pedido  FOREIGN KEY (pedido_id)  REFERENCES pedidos(id),
   CONSTRAINT fk_evento_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =============================================================
+--  Vista analítica: una fila por ítem vendido (pedidos válidos)
+--  Base de los indicadores del panel admin y del reporte CSV.
+-- =============================================================
+CREATE OR REPLACE VIEW vw_ventas AS
+SELECT pe.id            AS pedido_id,
+       pe.estado,
+       pe.created_at    AS fecha_pedido,
+       d.cantidad_kg,
+       d.precio_kg,
+       d.subtotal,
+       p.id             AS producto_id,
+       p.nombre         AS producto,
+       p.categoria,
+       z.id             AS zona_id,
+       z.nombre         AS zona,
+       z.provincia,
+       (SELECT pr.precio_kg FROM precios_referencia pr
+         WHERE pr.producto_id = p.id ORDER BY pr.fecha DESC LIMIT 1) AS ref_precio_kg
+  FROM pedidos pe
+  JOIN pedido_detalle d ON d.pedido_id = pe.id
+  JOIN lotes l          ON l.id = d.lote_id
+  JOIN productos p      ON p.id = l.producto_id
+  JOIN zonas z          ON z.id = l.zona_id
+ WHERE pe.estado NOT IN ('rechazado', 'cancelado');

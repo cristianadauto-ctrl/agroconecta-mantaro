@@ -4,6 +4,8 @@ import * as pedidos from '../services/pedidos.service.js';
 import * as clima from '../services/clima.service.js';
 import * as trazabilidad from '../services/trazabilidad.service.js';
 import * as dashboard from '../services/dashboard.service.js';
+import * as indicadores from '../services/indicadores.service.js';
+import * as simulador from '../services/simulador.service.js';
 
 const ok = (res, data, status = 200) => res.status(status).json({ ok: true, data });
 
@@ -41,5 +43,15 @@ export async function trazabilidadQr(req, res) {
   res.type('png').set('Cache-Control', 'public, max-age=86400').send(png);
 }
 
+// ---- Simulador de canales de venta (modelo cuantitativo) ----
+export const simularVenta = async (req, res) => ok(res, await simulador.simular(req.body));
+export const supuestosSimulador = async (_req, res) => ok(res, simulador.SUPUESTOS_POR_DEFECTO);
+
 // ---- Admin ----
 export const resumenAdmin = async (_req, res) => ok(res, await dashboard.resumen());
+export const indicadoresAdmin = async (_req, res) => ok(res, await indicadores.indicadores());
+export async function reporteVentasCsv(_req, res) {
+  const csv = await indicadores.reporteVentasCsv();
+  const fecha = new Date().toISOString().slice(0, 10);
+  res.type('text/csv; charset=utf-8').attachment(`ventas-agroconecta-${fecha}.csv`).send(csv);
+}
