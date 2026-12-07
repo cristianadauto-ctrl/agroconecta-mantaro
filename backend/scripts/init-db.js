@@ -18,6 +18,11 @@ async function main() {
   });
 
   try {
+    // --reset borra la base completa (solo para desarrollo / preparar la demo)
+    if (process.argv.includes('--reset')) {
+      await connection.query(`DROP DATABASE IF EXISTS \`${env.db.database}\``);
+      console.log(`• Base "${env.db.database}" eliminada (--reset)`);
+    }
     await connection.query(
       `CREATE DATABASE IF NOT EXISTS \`${env.db.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
     );

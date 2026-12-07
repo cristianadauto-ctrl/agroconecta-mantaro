@@ -1,0 +1,19 @@
+{
+  "_fuente": "Open-Meteo Geocoding API (datos de GeoNames), consultada el 2026-12-07: https://geocoding-api.open-meteo.com/v1/search?name=<distrito>&language=es",
+  "zonas": [
+    { "nombre": "Huancayo",               "provincia": "Huancayo",   "latitud": -12.06866, "longitud": -75.21027, "altitud_m": 3596 },
+    { "nombre": "El Tambo",               "provincia": "Huancayo",   "latitud": -12.06667, "longitud": -75.21667, "altitud_m": 3249 },
+    { "nombre": "Chilca",                 "provincia": "Huancayo",   "latitud": -12.08628, "longitud": -75.20827, "altitud_m": 3534 },
+    { "nombre": "Sicaya",                 "provincia": "Huancayo",   "latitud": -12.01520, "longitud": -75.28010, "altitud_m": 3793 },
+    { "nombre": "Huayucachi",             "provincia": "Huancayo",   "latitud": -12.13822, "longitud": -75.22317, "altitud_m": 3112 },
+    { "nombre": "Pucará",                 "provincia": "Huancayo",   "latitud": -12.17250, "longitud": -75.14536, "altitud_m": 3837 },
+    { "nombre": "Sapallanga",             "provincia": "Huancayo",   "latitud": -12.14122, "longitud": -75.15785, "altitud_m": 3696 },
+    { "nombre": "San Jerónimo de Tunán",  "provincia": "Huancayo",   "latitud": -11.95591, "longitud": -75.28411, "altitud_m": 3250 },
+    { "nombre": "Chupaca",                "provincia": "Chupaca",    "latitud": -12.06667, "longitud": -75.28333, "altitud_m": 3254 },
+    { "nombre": "Huamancaca Chico",       "provincia": "Chupaca",    "latitud": -12.07993, "longitud": -75.24523, "altitud_m": 3193 },
+    { "nombre": "Concepción",             "provincia": "Concepción", "latitud": -11.91762, "longitud": -75.31401, "altitud_m": 3287 },
+    { "nombre": "Orcotuna",               "provincia": "Concepción", "latitud": -11.96886, "longitud": -75.30780, "altitud_m": 3250 },
+    { "nombre": "Matahuasi",              "provincia": "Concepción", "latitud": -11.89235, "longitud": -75.34406, "altitud_m": 3288 },
+    { "nombre": "Jauja",                  "provincia": "Jauja",      "latitud": -11.77584, "longitud": -75.49656, "altitud_m": 3380 }
+  ]
+}

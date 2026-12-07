@@ -1,0 +1,38 @@
+{
+  "_fuente": {
+    "titulo": "Boletín diario SISAP — GMML: Abastecimiento y precios de principales productos (04/12/2026) y PAPA: Comercialización, abastecimiento y precios (04/12/2026)",
+    "institucion": "MIDAGRI-DGESEP-Dirección de Estadística e Información Agraria (DEIA)-Área de Comercio Interno",
+    "fuente_primaria": "EMMSA - Gran Mercado Mayorista de Lima",
+    "urls": [
+      "https://siea.midagri.gob.pe/files/datos_estadisticas/diarias/mml/2026/12/sisap-ingreso-gmml-04dic26.pdf",
+      "https://siea.midagri.gob.pe/files/datos_estadisticas/diarias/papa/2026/12/sisap-papa-04dic26.pdf"
+    ],
+    "nota": "Precios MAYORISTAS en Lima (no precios en chacra). precio_kg = precio por unidad / equivalencia en kg indicada en el boletín. Transcrito sin modificar los valores."
+  },
+  "fecha": "2026-12-04",
+  "mercado": "Gran Mercado Mayorista de Lima (GMML)",
+  "precios": [
+    { "producto": "Papa blanca",            "fuente": "Papa Blanca",                 "unidad": "Kilogramo", "equiv_kg": 1,  "hoy": 3.58,   "prom7d": 2.29 },
+    { "producto": "Papa Yungay",            "fuente": "Papa Yungay",                 "unidad": "Kilogramo", "equiv_kg": 1,  "hoy": 3.58,   "prom7d": 2.29 },
+    { "producto": "Papa Canchán",           "fuente": "Papa Canchan",                "unidad": "Kilogramo", "equiv_kg": 1,  "hoy": 5.43,   "prom7d": 3.63 },
+    { "producto": "Papa Única",             "fuente": "Papa Unica",                  "unidad": "Kilogramo", "equiv_kg": 1,  "hoy": 4.43,   "prom7d": 3.51 },
+    { "producto": "Papa amarilla (Tumbay)", "fuente": "Papa Amarilla",               "unidad": "Kilogramo", "equiv_kg": 1,  "hoy": 5.25,   "prom7d": 3.99 },
+    { "producto": "Papa Huayro",            "fuente": "Papa Huayro",                 "unidad": "Kilogramo", "equiv_kg": 1,  "hoy": 3.93,   "prom7d": 3.44 },
+    { "producto": "Papa Peruanita",         "fuente": "Papa Peruanita",              "unidad": "Kilogramo", "equiv_kg": 1,  "hoy": 3.90,   "prom7d": 3.44 },
+    { "producto": "Papa Negra Andina",      "fuente": "Papa Negra Andina",           "unidad": "Kilogramo", "equiv_kg": 1,  "hoy": 3.10,   "prom7d": 2.27 },
+    { "producto": "Olluco",                 "fuente": "Olluco Largo",                "unidad": "Kilogramo", "equiv_kg": 1,  "hoy": 3.85,   "prom7d": 4.10 },
+    { "producto": "Alcachofa",              "fuente": "Alcachofa",                   "unidad": "Docena",    "equiv_kg": 4,  "hoy": 22.25,  "prom7d": 23.07 },
+    { "producto": "Arveja verde serrana",   "fuente": "Arveja Verde Blanca Serrana", "unidad": "Kilogramo", "equiv_kg": 1,  "hoy": 2.88,   "prom7d": 3.39 },
+    { "producto": "Haba verde serrana",     "fuente": "Haba Verde Serrana",          "unidad": "Kilogramo", "equiv_kg": 1,  "hoy": 3.13,   "prom7d": 2.84 },
+    { "producto": "Choclo (tipo Cusco)",    "fuente": "Choclo (Tipo Cusco)",         "unidad": "Ciento",    "equiv_kg": 42, "hoy": 197.50, "prom7d": 270.36 },
+    { "producto": "Maíz morado",            "fuente": "Maiz Morado",                 "unidad": "Kilogramo", "equiv_kg": 1,  "hoy": 6.83,   "prom7d": 6.14 },
+    { "producto": "Zanahoria",              "fuente": "Zanahoria",                   "unidad": "Saco Chico","equiv_kg": 65, "hoy": 235.00, "prom7d": 203.57 },
+    { "producto": "Cebolla roja",           "fuente": "Cebolla Cabeza Roja",         "unidad": "Kilogramo", "equiv_kg": 1,  "hoy": 2.95,   "prom7d": 2.57 },
+    { "producto": "Zapallo macre",          "fuente": "Zapallo Macre",               "unidad": "Kilogramo", "equiv_kg": 1,  "hoy": 2.98,   "prom7d": 2.98 }
+  ],
+  "abastecimiento_papa_gmml": {
+    "fecha": "2026-12-04",
+    "total_t": 2095,
+    "por_procedencia_t": { "Junín": 552, "Huánuco": 714, "Lima": 427, "Arequipa": 182, "Ica": 106, "Pasco": 42, "Ayacucho": 12, "Otros": 60 }
+  }
+}

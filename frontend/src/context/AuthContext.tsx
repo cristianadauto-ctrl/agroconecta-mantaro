@@ -6,6 +6,7 @@ interface RegisterInput {
   nombre: string;
   email: string;
   password: string;
+  rol: 'productor' | 'comprador';
 }
 
 interface AuthContextValue {

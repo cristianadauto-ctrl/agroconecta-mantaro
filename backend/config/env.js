@@ -33,6 +33,9 @@ export const env = Object.freeze({
   },
   bcryptSaltRounds: toInt(process.env.BCRYPT_SALT_ROUNDS, 10),
 
+  // URL pública del frontend: los QR de trazabilidad apuntan a `${publicAppUrl}/t/<codigo>`
+  publicAppUrl: (process.env.PUBLIC_APP_URL ?? 'http://localhost:5173').replace(/\/$/, ''),
+
   externalApiTimeoutMs: toInt(process.env.EXTERNAL_API_TIMEOUT_MS, 10000),
   logResponseMaxLength: toInt(process.env.LOG_RESPONSE_MAX_LENGTH, 500),
 });

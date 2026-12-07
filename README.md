@@ -1,9 +1,9 @@
-# [Nombre del proyecto]
+# AgroConecta Mantaro
 
-> **Equipo:** [Nombre del equipo] · **Track:** [Inicial / Intermedio / Avanzado] · **Reto:** [Nombre del reto]
+> **Equipo:** [Nombre del equipo] · **Track:** Intermedio — Integración de sistemas · **Reto:** Agroconecta Mantaro
 > III Hackathon en Ingeniería de Sistemas y Computación 2026 — UPLA
 
-[Una frase: qué hace la solución y para quién.]
+Plataforma web (mobile-first) que conecta a **productores del Valle del Mantaro** con **compradores** (mercados, restaurantes, bodegas): publicación de lotes, pedidos con control de inventario, **trazabilidad por QR**, **precios de referencia oficiales de MIDAGRI** y **alerta de heladas** por zona.
 
 **Demo:** [enlace a video / presentación] · **Plan del equipo:** [`docs/PLAN_HACKATHON.md`](docs/PLAN_HACKATHON.md)
 
@@ -12,71 +12,122 @@
 ## 0. Problema, solución y alcance
 
 ### 0.1 Problema
-[2–4 líneas con al menos una fuente verificable.]
+Junín es una de las principales regiones que abastecen de papa a Lima: el **04/12/2026** aportó **552 t de las 2,095 t** de papa que ingresaron al Gran Mercado Mayorista de Lima (MIDAGRI-SISAP). Ese mismo día la papa Yungay se cotizó a **S/ 3.58/kg** en el mercado mayorista, con una variación de **+24.3 %** respecto al día anterior. El precio que recibe el productor en chacra es menor, porque se descuentan el transporte y la intermediación. *(Pendiente para el rol de Análisis: añadir el precio en chacra de Junín desde el SIEA o la DRA Junín.)* El pequeño productor vende sin saber cuánto vale su producto en el mercado, y el comprador no puede verificar de dónde viene lo que compra.
+
+Fuentes:
+- MIDAGRI-DGESEP-DEIA, *Boletín diario PAPA: comercialización, abastecimiento y precios*, 04/12/2026 — [sisap-papa-04dic26.pdf](https://siea.midagri.gob.pe/files/datos_estadisticas/diarias/papa/2026/12/sisap-papa-04dic26.pdf)
+- MIDAGRI-DGESEP-DEIA, *GMML — Abastecimiento y precios de principales productos*, 04/12/2026 — [sisap-ingreso-gmml-04dic26.pdf](https://siea.midagri.gob.pe/files/datos_estadisticas/diarias/mml/2026/12/sisap-ingreso-gmml-04dic26.pdf)
+- Portal SIEA de MIDAGRI — [siea.midagri.gob.pe](https://siea.midagri.gob.pe/publicaciones/datos-y-estadisticas-agrarias)
 
 ### 0.2 Usuarios beneficiarios
 | Actor | Necesidad | Qué hace en el sistema |
 |-------|-----------|------------------------|
-| [Productor] | | |
-| [Comprador] | | |
+| **Productor** (agricultor / asociación) | Vender directo y a precio justo; proteger su cultivo | Publica lotes, compara su precio con el oficial, acepta/despacha pedidos, ve el pronóstico de heladas de su zona |
+| **Comprador** (mercado, restaurante, bodega) | Encontrar oferta y conocer su origen | Filtra oferta por producto/zona, hace pedidos, confirma recepción |
+| **Consumidor final** | Verificar el origen de lo que compra | Escanea el QR del saco y ve origen, fecha de cosecha e historial (sin cuenta) |
+| **Administrador** | Supervisar la plataforma | Ve indicadores y el log de integraciones |
 
 ### 0.3 Propuesta de solución y alcance
-- **Incluye (MVP):** [...]
-- **No incluye:** [...]
+- **Incluye (MVP):**
+  - Registro con rol y autenticación JWT.
+  - Lotes con código de trazabilidad.
+  - Catálogo con filtros.
+  - Pedidos con descuento atómico de stock.
+  - Máquina de estados del pedido.
+  - Historial de trazabilidad.
+  - Código QR y página pública.
+  - Precios de referencia MIDAGRI.
+  - Pronóstico y alerta de helada (Open-Meteo).
+  - Panel de administración.
+- **No incluye:** pagos en línea, app nativa, chat, actualización automática diaria de precios MIDAGRI (los precios se importan desde el boletín).
 
 ### 0.4 Historias de usuario
 | ID | Historia | Criterios de aceptación | Estado |
 |----|----------|-------------------------|--------|
-| HU-01 | Como [actor] quiero [acción] para [beneficio] | | ✅ / 🟡 / ❌ |
+| HU-01 | Como **productor** quiero publicar un lote para ofrecerlo a compradores | Cantidad y precio > 0; cosecha ≤ hoy; código único aleatorio | ✅ |
+| HU-02 | Como **comprador** quiero filtrar lotes por producto y zona | Solo lotes activos con stock | ✅ |
+| HU-03 | Como **comprador** quiero pedir un lote | No más que el stock; descuento atómico | ✅ |
+| HU-04 | Como **productor** quiero aceptar o rechazar pedidos | Rechazar devuelve stock; solo el dueño | ✅ |
+| HU-05 | Como **productor/comprador** quiero seguir el estado del pedido | Transiciones inválidas → 422; cada cambio genera evento | ✅ |
+| HU-06 | Como **consumidor** quiero escanear un QR y ver el origen | Sin login; sin datos personales | ✅ |
+| HU-07 | Como **productor** quiero ver el riesgo de helada de mi zona | Datos Open-Meteo; si falla, la app sigue | ✅ |
+| HU-08 | Como **admin** quiero ver indicadores y logs de integración | Solo rol admin | ✅ |
+| HU-09 | Como **productor** quiero comparar mi precio con el precio oficial | Referencia MIDAGRI-SISAP por kg | ✅ |
 
 ### 0.5 Modelo de datos
-[Diagrama ER (imagen en `docs/`) + enlace a `backend/database/schema.sql`.]
+Esquema completo en [`backend/database/schema.sql`](backend/database/schema.sql).
 
-### 0.6 Evidencia de integración de servicios
-| Servicio externo | Para qué | Evidencia |
-|------------------|----------|-----------|
-| [Open-Meteo] | [Pronóstico de helada por zona] | Captura de `/admin` y consulta a `logs_integracion` |
+```
+usuarios ─┬─< lotes >── productos ──< precios_referencia   (MIDAGRI)
+          │     │  └──── zonas                              (coordenadas reales)
+          │     └─< eventos_trazabilidad
+          └─< pedidos ─< pedido_detalle >── lotes
+logs_integracion  (auditoría de APIs externas)
+```
+
+Decisiones clave:
+- `disponible_kg` está separado de `cantidad_kg`.
+- `pedido_detalle` guarda una copia del precio al momento del pedido (histórico).
+- El stock se descuenta con `UPDATE … WHERE disponible_kg >= ?` dentro de una transacción, así no hay sobreventa.
+- El código de trazabilidad es aleatorio: no se puede adivinar.
+
+### 0.6 Integración de servicios y datos reales
+| Fuente / servicio | Para qué | Cómo se integra | Evidencia |
+|-------------------|----------|-----------------|-----------|
+| **Open-Meteo Forecast API** | Temperatura actual, mín./máx. a 3 días y alerta de helada por distrito | En tiempo real vía `httpLogger` (caché de 30 min) | Tabla `logs_integracion` y panel `/admin` |
+| **Open-Meteo Geocoding (GeoNames)** | Coordenadas y altitud reales de 14 distritos del valle | Consultada el 07/12/2026 → [`zonas-mantaro.json`](backend/database/data/zonas-mantaro.json) | Archivo con la fuente |
+| **MIDAGRI-SISAP (boletines diarios)** | Precios mayoristas oficiales de 17 productos del valle | Transcritos del boletín del 04/12/2026 → [`midagri-gmml-2026-12-04.json`](backend/database/data/midagri-gmml-2026-12-04.json) | Página `/precios` con la fuente |
+| **qrcode** (librería local) | QR que apunta a `/t/<código>` | `GET /api/trazabilidad/:codigo/qr` | QR escaneable |
+
+> Los precios MIDAGRI son **mayoristas en Lima** (no son precios en chacra). La app los muestra como referencia, con su fecha y su fuente.
 
 ### 0.7 Pruebas y validación
-Resumen: __ casos ejecutados, __ aprobados. Detalle en [`docs/PRUEBAS_FUNCIONALES.md`](docs/PRUEBAS_FUNCIONALES.md).
+**13/13 casos automatizados aprobados** (`npm run test:api`). El script también comprueba concurrencia: lanza 2 pedidos simultáneos que juntos superan el stock y verifica que solo uno pasa. Detalle en [`docs/PRUEBAS_FUNCIONALES.md`](docs/PRUEBAS_FUNCIONALES.md).
 
 ---
 
 ## 1. Arquitectura
 
-Arquitectura **cliente-servidor** en un monorepo simple:
+```
+┌──────────────────────┐   HTTP/JSON + JWT   ┌──────────────────────────┐   SQL   ┌──────────┐
+│  frontend (SPA)      │ ──────────────────► │  backend (API REST)      │ ──────► │ MySQL 8  │
+│  React + Vite + TS   │ ◄────────────────── │  Node 20 + Express 5     │         └──────────┘
+│  Tailwind (mobile)   │                     │  routes→controllers→     │  httpLogger (axios)
+│  :5173               │                     │  services→db  :4000      │ ──────► Open-Meteo
+└──────────────────────┘                     └──────────────────────────┘    └─► logs_integracion
+        ▲  QR → /t/<código> (público)
+   Consumidor (celular)
+```
+
+### Endpoints
+
+| Método | Ruta | Acceso | Descripción |
+|--------|------|--------|-------------|
+| GET | `/api/health` | Público | Estado de la API y de la BD |
+| POST | `/api/auth/register` | Público | Registro (`rol`: productor \| comprador) |
+| POST | `/api/auth/login` | Público | Login → `{ user, token }` |
+| GET | `/api/auth/me` | Autenticado | Perfil |
+| GET | `/api/zonas`, `/api/productos`, `/api/precios-referencia` | Autenticado | Catálogos y precios MIDAGRI |
+| GET | `/api/lotes?productoId=&zonaId=` | Autenticado | Oferta disponible |
+| GET | `/api/lotes/mios` | productor | Mis lotes |
+| POST | `/api/lotes` | productor | Publicar lote |
+| PATCH | `/api/lotes/:id/estado` | productor dueño | Pausar o reactivar |
+| GET | `/api/pedidos` | Autenticado | Pedidos según rol |
+| POST | `/api/pedidos` | comprador | Crear pedido `{ items:[{loteId,cantidadKg}] }` |
+| PATCH | `/api/pedidos/:id/estado` | productor / comprador del pedido | Cambiar estado (ver máquina de estados) |
+| GET | `/api/clima/:zonaId` | Autenticado | Pronóstico Open-Meteo + alerta de helada |
+| GET | `/api/trazabilidad/:codigo` | **Público** | Origen e historial del lote |
+| GET | `/api/trazabilidad/:codigo/qr` | **Público** | PNG del QR |
+| GET | `/api/admin/resumen` | admin | Indicadores |
+| GET | `/api/logs-integracion` | admin | Auditoría de integraciones |
+
+**Máquina de estados del pedido**
 
 ```
-┌──────────────────────┐   HTTP/JSON + JWT   ┌──────────────────────┐   SQL   ┌──────────┐
-│  frontend (SPA)      │ ──────────────────► │  backend (API REST)  │ ──────► │ MySQL 8  │
-│  React + Vite + TS   │ ◄────────────────── │  Node 20 + Express 5 │         └──────────┘
-│  Tailwind (mobile)   │                     │                      │  axios (httpLogger)
-│  :5173               │                     │  :4000               │ ──────► APIs externas
-└──────────────────────┘                     └──────────────────────┘   └─► logs_integracion
+pendiente ──(productor)──► aceptado ──(productor)──► despachado ──(comprador)──► entregado
+    ├──(productor)──► rechazado   (devuelve stock)
+    └──(comprador)──► cancelado   (devuelve stock)
 ```
-
-| Carpeta | Contenido |
-|---------|-----------|
-| `backend/config` | Variables de entorno validadas (`env.js`) y pool MySQL (`db.js`) |
-| `backend/middlewares` | `auth.js` (JWT + roles), `errorHandler.js` (errores centralizados), `validate.js` |
-| `backend/routes` → `controllers` → `services` | Capas de la API |
-| `backend/utils/httpLogger.js` | Cliente axios que registra cada llamada externa en `logs_integracion` |
-| `backend/database/schema.sql` | DDL de la base de datos |
-| `frontend/src/api/client.ts` | Axios con interceptor JWT y cierre de sesión en 401 |
-| `frontend/src/routes/ProtectedRoute.tsx` | Rutas protegidas por sesión y por rol |
-| `frontend/src/layouts/MainLayout.tsx` | Layout responsivo con barra de navegación inferior en móvil |
-
-Endpoints base:
-
-| Método | Ruta | Auth | Descripción |
-|--------|------|------|-------------|
-| GET | `/api/health` | — | Estado de la API y de la BD |
-| POST | `/api/auth/register` | — | Registro (`nombre`, `email`, `password`) → rol `usuario` |
-| POST | `/api/auth/login` | — | Login (`email`, `password`) → `{ user, token }` |
-| GET | `/api/auth/me` | Bearer | Perfil del usuario autenticado |
-| GET | `/api/logs-integracion` | Bearer + `admin` | Auditoría de llamadas a APIs externas |
-
-Formato de respuesta: `{ "ok": true, "data": ... }` o `{ "ok": false, "error": { "code", "message", "details" } }`.
 
 Reglas de arquitectura y convenciones: ver [`CLAUDE.md`](CLAUDE.md).
 
@@ -84,50 +135,40 @@ Reglas de arquitectura y convenciones: ver [`CLAUDE.md`](CLAUDE.md).
 
 ## 2. Instalación local
 
-**Requisitos:** Node.js 20+, npm, MySQL 8 en ejecución.
+**Requisitos:** Node.js 20+, MySQL 8 en ejecución.
 
 ```bash
 # 1. Backend
 cd backend
 npm install
-cp .env.example .env        # en Windows PowerShell: Copy-Item .env.example .env
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 #    → edita .env: DB_USER, DB_PASSWORD y JWT_SECRET
-npm run db:init             # crea la BD y las tablas (usuarios, logs_integracion)
+npm run db:reset            # crea la BD, tablas, datos reales (zonas, precios) y datos demo
 npm run dev                 # http://localhost:4000
 
 # 2. Frontend (otra terminal)
 cd frontend
 npm install
-cp .env.example .env        # opcional: los valores por defecto funcionan en local
 npm run dev                 # http://localhost:5173
+
+# 3. Pruebas (con el backend corriendo)
+cd backend
+npm run test:api            # 13 casos funcionales
 ```
 
-En desarrollo, Vite redirige `/api/*` a `http://localhost:4000`, por lo que no hace falta configurar CORS para el frontend local.
+### Usuarios de demostración (ficticios)
+Contraseña de todos: `Demo2026!`
 
-### Crear un usuario administrador
+| Email | Rol |
+|-------|-----|
+| `productor@demo.pe` | productor (Sicaya) |
+| `productora@demo.pe` | productor (Jauja / Concepción) |
+| `comprador@demo.pe` | comprador |
+| `restaurante@demo.pe` | comprador |
+| `admin@demo.pe` | admin |
 
-El registro público siempre asigna el rol `usuario`. Para promover una cuenta:
-
-```sql
-UPDATE usuarios SET rol = 'admin' WHERE email = 'tu@correo.com';
-```
-
-(Vuelve a iniciar sesión para obtener un token con el nuevo rol.)
-
-### Guía rápida de verificación
-
-| # | Prueba | Resultado esperado |
-|---|--------|--------------------|
-| 1 | `npm run dev` en `backend` | `✔ API escuchando en http://localhost:4000` y `✔ MySQL conectado` |
-| 2 | Abrir `http://localhost:4000/api/health` | `"status":"up","database":"ok"` |
-| 3 | Abrir `http://localhost:4000/api/no-existe` | 404 con `"code":"NOT_FOUND"` |
-| 4 | `npm run dev` en `frontend`, abrir `http://localhost:5173` | Redirige a `/login` |
-| 5 | Registrarse desde `/registro` | Entra al panel; tarjetas *API* y *Base de datos* en verde |
-| 6 | Visitar `/admin` con rol `usuario` | Redirige a `/no-autorizado` (403) |
-| 7 | Promover a `admin`, volver a entrar, visitar `/admin` | Lista de logs de integración |
-| 8 | `npm run test:http-logger` en `backend` | Tabla con 2 registros (200 y 404) en `logs_integracion` |
-| 9 | Reducir la ventana a ancho móvil | Barra de navegación inferior visible |
-| 10 | `npm run build` en `frontend` | Compila sin errores de TypeScript |
+### Escanear el QR con un celular
+En `backend/.env` pon `PUBLIC_APP_URL=http://<IP-de-tu-PC>:5173` y arranca el frontend con `npm run dev -- --host`. El celular debe estar en la misma red.
 
 ---
 
@@ -137,42 +178,40 @@ UPDATE usuarios SET rol = 'admin' WHERE email = 'tu@correo.com';
 
 | Variable | Ejemplo | Descripción |
 |----------|---------|-------------|
-| `NODE_ENV` | `development` | `development` o `production` (oculta detalles de error) |
+| `NODE_ENV` | `development` | `production` oculta detalles de error |
 | `PORT` | `4000` | Puerto de la API |
-| `CORS_ORIGIN` | `http://localhost:5173` | Orígenes permitidos, separados por coma |
+| `CORS_ORIGIN` | `http://localhost:5173` | Orígenes permitidos |
 | `DB_HOST` / `DB_PORT` | `localhost` / `3306` | Servidor MySQL |
 | `DB_USER` / `DB_PASSWORD` | `root` / — | Credenciales MySQL |
-| `DB_NAME` | `hackathon_db` | Base de datos (la crea `npm run db:init`) |
-| `DB_CONNECTION_LIMIT` | `10` | Tamaño del pool |
-| `JWT_SECRET` | *(cadena aleatoria ≥ 16)* | Clave de firma de tokens — **obligatoria** |
+| `DB_NAME` | `agroconecta_db` | Base de datos |
+| `JWT_SECRET` | *(aleatorio ≥ 16)* | Firma de tokens (**obligatoria**) |
 | `JWT_EXPIRES_IN` | `8h` | Vigencia del token |
-| `BCRYPT_SALT_ROUNDS` | `10` | Coste de hashing de contraseñas |
-| `EXTERNAL_API_TIMEOUT_MS` | `10000` | Timeout de `httpLogger` |
-| `LOG_RESPONSE_MAX_LENGTH` | `500` | Longitud máxima del resumen guardado |
+| `BCRYPT_SALT_ROUNDS` | `10` | Coste del hash |
+| `PUBLIC_APP_URL` | `http://localhost:5173` | URL a la que apuntan los QR |
+| `EXTERNAL_API_TIMEOUT_MS` | `10000` | Timeout de APIs externas |
+| `LOG_RESPONSE_MAX_LENGTH` | `500` | Longitud del resumen en el log |
 
 ### Frontend (`frontend/.env`)
 
 | Variable | Ejemplo | Descripción |
 |----------|---------|-------------|
-| `VITE_API_URL` | `/api` | URL base de la API (`/api` usa el proxy de Vite) |
-| `VITE_APP_NAME` | `Mi Proyecto` | Nombre mostrado en la cabecera |
+| `VITE_API_URL` | `/api` | URL base de la API (proxy de Vite) |
+| `VITE_APP_NAME` | `AgroConecta Mantaro` | Nombre en la cabecera |
 
 ---
 
 ## 4. Declaración de boilerplate genérico previo
 
-Conforme a la sección 10 de las bases (*"los componentes elaborados antes del evento podrán utilizarse únicamente como recursos genéricos y deberán declararse"*), declaramos que **antes del evento** se preparó únicamente la siguiente base genérica, **sin lógica de dominio ni relación con ningún reto**:
+Conforme a la sección 10 de las bases, el commit con la etiqueta **`v0-boilerplate`** contiene solo la base genérica, sin lógica de dominio:
+- Estructura del proyecto.
+- Conexión a MySQL.
+- Autenticación JWT con roles.
+- Manejo de errores.
+- `httpLogger`.
+- Layout responsivo.
+- Documentación base.
 
-- Estructura del monorepo, configuración de Vite, TypeScript y Tailwind.
-- Conexión a MySQL, lectura de variables de entorno y script `db:init`.
-- Autenticación genérica (registro, login, perfil) con JWT, bcrypt y roles.
-- Manejo centralizado de errores HTTP y validación mínima de campos.
-- Cliente `httpLogger` para auditar llamadas a APIs externas (tabla `logs_integracion`).
-- Frontend: cliente Axios, contexto de sesión, rutas protegidas por rol, layout responsivo y páginas base (login, registro, perfil, 403, 404, logs).
-- Documentación base: `CLAUDE.md`, `BITACORA_IA.md`, este `README.md`.
-
-Commit/etiqueta de referencia del boilerplate: `[completar, p. ej. v0-boilerplate]`.
-Todo lo desarrollado **durante la jornada** (modelo de datos del dominio, endpoints, pantallas e integraciones del reto) se registra en el historial de commits posterior a esa etiqueta.
+Todo el código del dominio (lotes, pedidos, trazabilidad, clima, precios, pantallas) está en los commits **posteriores** a esa etiqueta. Compáralos con `git diff v0-boilerplate`.
 
 ---
 
@@ -182,38 +221,42 @@ Conforme a la sección 11 de las bases. El detalle por módulo está en [`BITACO
 
 | Herramienta | Finalidad | Módulos |
 |-------------|-----------|---------|
-| Claude Code (Claude Opus 5.5) | Generación del boilerplate genérico y documentación base | Ver bitácora, entradas 1–4 |
-| [Herramienta] | [Finalidad] | [Módulos] |
+| Claude Code (Claude Opus 5.5) | Boilerplate, investigación de fuentes MIDAGRI, implementación del dominio, pruebas y documentación | Ver bitácora, entradas 1–9 |
 
-El equipo revisó, comprende y puede explicar todo el código generado, y asume la responsabilidad por su exactitud y seguridad.
+El equipo revisó el código generado, debe poder explicarlo y asume la responsabilidad por su exactitud y seguridad.
 
 ---
 
 ## 6. Equipo y aportes
 
-Resumen aquí; detalle verificable en [`docs/MATRIZ_APORTES.md`](docs/MATRIZ_APORTES.md).
+Resumen aquí; el detalle verificable está en [`docs/MATRIZ_APORTES.md`](docs/MATRIZ_APORTES.md).
 
 | Integrante | Rol principal / secundario | Aporte principal |
 |------------|----------------------------|------------------|
 | [Nombre] | [Coordinación / Presentación] | [Descripción] |
 
-## 7. Bibliotecas y fuentes de terceros
+## 7. Bibliotecas, datos y fuentes de terceros
 
-Express, mysql2, jsonwebtoken, bcryptjs, dotenv, cors, axios, React, React Router, Vite, Tailwind CSS, TypeScript (todas con licencia MIT o compatible). [Agregar APIs y datos externos utilizados.]
+- **Software (licencia MIT o compatible):** Express, mysql2, jsonwebtoken, bcryptjs, dotenv, cors, axios, qrcode, React, React Router, Vite, Tailwind CSS, TypeScript.
+- **Datos:**
+  - MIDAGRI-SISAP, boletines diarios del 04/12/2026 (fuente primaria: EMMSA).
+  - Open-Meteo, pronóstico y geocodificación (datos CC BY 4.0; geocodificación basada en GeoNames).
+  - OpenStreetMap, enlace al mapa de origen.
+- **Datos ficticios:** los usuarios y lotes de demostración son inventados; no contienen datos personales reales.
 
 ## 8. Checklist de entregables (Track Intermedio)
 
 | Entregable (bases §9) | Dónde está | ✔ |
 |-----------------------|-----------|---|
-| Descripción del problema y beneficiarios | README §0.1–0.2 | ⬜ |
-| Propuesta de solución y alcance | README §0.3 | ⬜ |
-| Requerimientos / historias de usuario | README §0.4 | ⬜ |
-| Diseño de arquitectura | README §1 + `docs/` | ⬜ |
-| Modelo y base de datos | README §0.5 + `backend/database/` | ⬜ |
-| Prototipo web funcional | `frontend/` + `backend/` | ⬜ |
-| Evidencia de integración de servicios | README §0.6 | ⬜ |
-| Pruebas funcionales documentadas | `docs/PRUEBAS_FUNCIONALES.md` | ⬜ |
-| Repositorio + README con instrucciones | README §2 | ⬜ |
+| Descripción del problema y beneficiarios | README §0.1–0.2 | ✅ |
+| Propuesta de solución y alcance | README §0.3 | ✅ |
+| Requerimientos / historias de usuario | README §0.4 | ✅ |
+| Diseño de arquitectura | README §1 | ✅ |
+| Modelo y base de datos | README §0.5 + `backend/database/` | ✅ |
+| Prototipo web funcional | `frontend/` + `backend/` | ✅ |
+| Evidencia de integración de servicios | README §0.6 + `/admin` | ✅ |
+| Pruebas funcionales documentadas | `docs/PRUEBAS_FUNCIONALES.md` | ✅ |
+| Repositorio + README con instrucciones | README §2 | ✅ |
 | Presentación para la demostración | [enlace] | ⬜ |
 | Funciones y aportes de cada integrante | `docs/MATRIZ_APORTES.md` | ⬜ |
-| Declaración de herramientas, fuentes, bibliotecas, datos e IA | README §4, §5, §7 + `BITACORA_IA.md` | ⬜ |
+| Declaración de herramientas, fuentes, bibliotecas, datos e IA | README §4, §5, §7 + `BITACORA_IA.md` | ✅ |

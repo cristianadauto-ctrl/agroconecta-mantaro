@@ -12,7 +12,10 @@
     "dev": "node --watch server.js",
     "start": "node server.js",
     "db:init": "node scripts/init-db.js",
-    "test:http-logger": "node scripts/test-http-logger.js"
+    "db:seed": "node scripts/seed.js",
+    "db:reset": "node scripts/init-db.js --reset && node scripts/seed.js",
+    "test:http-logger": "node scripts/test-http-logger.js",
+    "test:api": "node scripts/test-api.js"
   },
   "dependencies": {
     "axios": "^1.7.9",

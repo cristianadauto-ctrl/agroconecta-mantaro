@@ -2,7 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { NAV_ITEMS } from './navigation';
 
-const APP_NAME = import.meta.env.VITE_APP_NAME ?? 'Mi Proyecto';
+const APP_NAME = import.meta.env.VITE_APP_NAME ?? 'AgroConecta Mantaro';
 
 /**
  * Layout mobile-first:

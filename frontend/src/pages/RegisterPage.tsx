@@ -25,6 +25,7 @@ export default function RegisterPage() {
         nombre: String(form.get('nombre')),
         email: String(form.get('email')),
         password: String(form.get('password')),
+        rol: String(form.get('rol')) as 'productor' | 'comprador',
       });
       navigate('/', { replace: true });
     } catch (err) {
@@ -47,7 +48,22 @@ export default function RegisterPage() {
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <FormField label="Nombre" name="nombre" autoComplete="name" required />
+        <fieldset>
+          <legend className="mb-1 text-sm font-medium text-slate-700">Soy…</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              ['productor', '👨‍🌾 Productor', 'Vendo mi cosecha'],
+              ['comprador', '🏪 Comprador', 'Mercado, restaurante, bodega'],
+            ].map(([value, label, hint], i) => (
+              <label key={value} className="cursor-pointer rounded-lg border border-slate-300 p-3 has-checked:border-brand-500 has-checked:bg-brand-50">
+                <input type="radio" name="rol" value={value} defaultChecked={i === 0} className="sr-only" />
+                <span className="block text-sm font-medium">{label}</span>
+                <span className="block text-xs text-slate-500">{hint}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <FormField label="Nombre o razón social" name="nombre" autoComplete="name" required />
         <FormField label="Email" name="email" type="email" autoComplete="email" required />
         <FormField label="Contraseña (mín. 8)" name="password" type="password" minLength={8} autoComplete="new-password" required />
         <Alert message={error} />

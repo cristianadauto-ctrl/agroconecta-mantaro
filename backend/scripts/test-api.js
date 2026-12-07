@@ -1,0 +1,171 @@
+/**
+ * Pruebas funcionales automatizadas de la API (casos CP-xx de docs/PRUEBAS_FUNCIONALES.md).
+ * Requiere: backend corriendo y base sembrada (npm run db:reset).
+ * Uso: npm run test:api            (API en http://localhost:4000)
+ *      API_URL=http://host:4000/api npm run test:api
+ */
+const API = process.env.API_URL ?? 'http://localhost:4000/api';
+const PASSWORD = 'Demo2026!';
+const resultados = [];
+
+async function call(method, path, { token, body } = {}) {
+  const res = await fetch(`${API}${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const json = res.headers.get('content-type')?.includes('json') ? await res.json() : null;
+  return { status: res.status, json };
+}
+
+async function caso(id, descripcion, fn) {
+  try {
+    const detalle = await fn();
+    resultados.push({ id, descripcion, estado: '✅ pasa', detalle: detalle ?? '' });
+  } catch (err) {
+    resultados.push({ id, descripcion, estado: '❌ falla', detalle: err.message });
+  }
+}
+
+function esperar(cond, mensaje) {
+  if (!cond) throw new Error(mensaje);
+}
+
+const login = async (email) => (await call('POST', '/auth/login', { body: { email, password: PASSWORD } })).json.data.token;
+
+async function main() {
+  const productor = await login('productor@demo.pe');
+  const otroProductor = await login('productora@demo.pe');
+  const comprador = await login('comprador@demo.pe');
+  const restaurante = await login('restaurante@demo.pe');
+  const admin = await login('admin@demo.pe');
+
+  const productos = (await call('GET', '/productos', { token: productor })).json.data;
+  const zonas = (await call('GET', '/zonas', { token: productor })).json.data;
+  const papa = productos.find((p) => p.nombre === 'Papa Yungay');
+  const sicaya = zonas.find((z) => z.nombre === 'Sicaya');
+  let lote;
+  let pedido;
+
+  await caso('CP-01', 'Productor crea lote válido', async () => {
+    const r = await call('POST', '/lotes', {
+      token: productor,
+      body: { productoId: papa.id, zonaId: sicaya.id, cantidadKg: 500, precioKg: 2.2, fechaCosecha: new Date().toISOString().slice(0, 10) },
+    });
+    esperar(r.status === 201, `status ${r.status}`);
+    lote = r.json.data;
+    esperar(/^[A-Z0-9]{10}$/.test(lote.codigo_trazabilidad), 'código de trazabilidad inválido');
+    return `lote ${lote.id}, código ${lote.codigo_trazabilidad}, ref MIDAGRI S/ ${lote.ref_precio_kg}/kg`;
+  });
+
+  await caso('CP-02', 'Lote con cantidad 0 es rechazado', async () => {
+    const r = await call('POST', '/lotes', {
+      token: productor,
+      body: { productoId: papa.id, zonaId: sicaya.id, cantidadKg: 0, precioKg: 2, fechaCosecha: '2026-12-01' },
+    });
+    esperar(r.status === 400, `status ${r.status}`);
+    return r.json.error.message;
+  });
+
+  await caso('CP-02b', 'Comprador no puede crear lotes', async () => {
+    const r = await call('POST', '/lotes', {
+      token: comprador,
+      body: { productoId: papa.id, zonaId: sicaya.id, cantidadKg: 10, precioKg: 2, fechaCosecha: '2026-12-01' },
+    });
+    esperar(r.status === 403, `status ${r.status}`);
+  });
+
+  await caso('CP-03', 'Comprador pide 100 kg y el stock baja a 400', async () => {
+    const r = await call('POST', '/pedidos', { token: comprador, body: { items: [{ loteId: lote.id, cantidadKg: 100 }] } });
+    esperar(r.status === 201, `status ${r.status} ${JSON.stringify(r.json?.error)}`);
+    pedido = r.json.data;
+    const l = (await call('GET', `/lotes/${lote.id}`, { token: comprador })).json.data;
+    esperar(Number(l.disponible_kg) === 400, `disponible ${l.disponible_kg}`);
+    return `pedido #${pedido.id}, total S/ ${pedido.total}`;
+  });
+
+  await caso('CP-04', 'Pedido mayor al stock devuelve 422 y no altera stock', async () => {
+    const r = await call('POST', '/pedidos', { token: comprador, body: { items: [{ loteId: lote.id, cantidadKg: 900 }] } });
+    esperar(r.status === 422, `status ${r.status}`);
+    const l = (await call('GET', `/lotes/${lote.id}`, { token: comprador })).json.data;
+    esperar(Number(l.disponible_kg) === 400, `disponible ${l.disponible_kg}`);
+    return r.json.error.message;
+  });
+
+  await caso('CP-04b', 'Concurrencia: 2 pedidos de 300 kg simultáneos sobre 400 kg → solo 1 pasa', async () => {
+    const [a, b] = await Promise.all([
+      call('POST', '/pedidos', { token: comprador, body: { items: [{ loteId: lote.id, cantidadKg: 300 }] } }),
+      call('POST', '/pedidos', { token: restaurante, body: { items: [{ loteId: lote.id, cantidadKg: 300 }] } }),
+    ]);
+    const estados = [a.status, b.status].sort();
+    esperar(estados[0] === 201 && estados[1] === 422, `estados ${estados}`);
+    const l = (await call('GET', `/lotes/${lote.id}`, { token: comprador })).json.data;
+    esperar(Number(l.disponible_kg) === 100, `disponible ${l.disponible_kg}`);
+    return 'sin sobreventa: stock final 100 kg';
+  });
+
+  await caso('CP-05', 'Otro productor no puede aceptar el pedido', async () => {
+    const r = await call('PATCH', `/pedidos/${pedido.id}/estado`, { token: otroProductor, body: { estado: 'aceptado' } });
+    esperar(r.status === 403, `status ${r.status}`);
+  });
+
+  await caso('CP-06', 'Transición inválida pendiente → entregado devuelve 422', async () => {
+    const r = await call('PATCH', `/pedidos/${pedido.id}/estado`, { token: comprador, body: { estado: 'entregado' } });
+    esperar(r.status === 422, `status ${r.status}`);
+  });
+
+  await caso('CP-06b', 'Flujo completo: aceptado → despachado → entregado', async () => {
+    for (const [token, estado] of [[productor, 'aceptado'], [productor, 'despachado'], [comprador, 'entregado']]) {
+      const r = await call('PATCH', `/pedidos/${pedido.id}/estado`, { token, body: { estado } });
+      esperar(r.status === 200 && r.json.data.estado === estado, `${estado}: status ${r.status}`);
+    }
+  });
+
+  await caso('CP-07', 'Trazabilidad pública sin login, sin datos personales', async () => {
+    const r = await call('GET', `/trazabilidad/${lote.codigo_trazabilidad}`);
+    esperar(r.status === 200, `status ${r.status}`);
+    const texto = JSON.stringify(r.json.data);
+    esperar(!texto.includes('@'), 'expone un email');
+    const tipos = r.json.data.eventos.map((e) => e.tipo);
+    esperar(['cosecha', 'publicado', 'pedido', 'aceptado', 'despachado', 'entregado'].every((t) => tipos.includes(t)), `eventos ${tipos}`);
+    const qr = await fetch(`${API}/trazabilidad/${lote.codigo_trazabilidad}/qr`);
+    esperar(qr.headers.get('content-type') === 'image/png', 'QR no es PNG');
+    return `${tipos.length} eventos; QR PNG OK`;
+  });
+
+  await caso('CP-08', 'Clima de la zona desde Open-Meteo + registro en logs_integracion', async () => {
+    const r = await call('GET', `/clima/${sicaya.id}`, { token: productor });
+    esperar(r.status === 200 && r.json.data.disponible, `clima no disponible: ${r.json?.data?.detalle}`);
+    const d = r.json.data;
+    // Si vino de la caché (30 min) no hubo llamada externa nueva, así que no hay log nuevo que verificar.
+    if (!d.cache) {
+      await new Promise((ok) => setTimeout(ok, 500)); // httpLogger escribe el log en segundo plano
+      const logs = (await call('GET', '/logs-integracion?limit=5', { token: admin })).json.data;
+      esperar(logs.some((l) => l.servicio === 'open-meteo'), 'sin log de open-meteo');
+    }
+    return `Sicaya ahora ${d.actual.temperatura} °C; mín. ${d.alerta.min} °C (${d.alerta.helada.nivel})${d.cache ? ' [caché]' : ' [log OK]'}`;
+  });
+
+  await caso('CP-10', 'Comprador no accede al resumen de admin', async () => {
+    const r = await call('GET', '/admin/resumen', { token: comprador });
+    esperar(r.status === 403, `status ${r.status}`);
+  });
+
+  await caso('CP-12', 'Rechazar un pedido devuelve el stock', async () => {
+    const antes = Number((await call('GET', `/lotes/${lote.id}`, { token: comprador })).json.data.disponible_kg);
+    const p = (await call('POST', '/pedidos', { token: restaurante, body: { items: [{ loteId: lote.id, cantidadKg: 50 }] } })).json.data;
+    await call('PATCH', `/pedidos/${p.id}/estado`, { token: productor, body: { estado: 'rechazado' } });
+    const despues = Number((await call('GET', `/lotes/${lote.id}`, { token: comprador })).json.data.disponible_kg);
+    esperar(antes === despues, `antes ${antes}, después ${despues}`);
+  });
+
+  console.table(resultados);
+  const fallidos = resultados.filter((r) => r.estado.includes('falla')).length;
+  console.log(`\n${resultados.length - fallidos}/${resultados.length} casos aprobados`);
+  if (fallidos > 0) process.exitCode = 1;
+}
+
+main().catch((err) => {
+  console.error('✖ No se pudieron ejecutar las pruebas:', err.message);
+  process.exitCode = 1;
+});

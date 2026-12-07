@@ -1,5 +1,5 @@
 /** Roles conocidos. Agrega aquí los roles del dominio cuando se definan. */
-export type Role = 'admin' | 'usuario' | (string & {});
+export type Role = 'admin' | 'productor' | 'comprador';
 
 export interface User {
   id: number;

@@ -5,6 +5,7 @@ import { notFound, errorHandler } from './middlewares/errorHandler.js';
 import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import logsRoutes from './routes/logs.routes.js';
+import agroRoutes from './routes/agro.routes.js';
 
 /** Construye la aplicación Express. No abre puertos (ver server.js). */
 export function createApp() {
@@ -19,7 +20,7 @@ export function createApp() {
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/logs-integracion', logsRoutes);
-  // Registrar aquí los nuevos módulos: app.use('/api/<recurso>', <recurso>Routes);
+  app.use('/api', agroRoutes); // dominio AgroConecta Mantaro
 
   // ---- Errores (siempre al final) ----
   app.use(notFound);

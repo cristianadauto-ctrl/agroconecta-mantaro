@@ -19,6 +19,12 @@ export const pool = mysql.createPool({
   timezone: 'Z',
 });
 
+// El driver interpreta las fechas como UTC ('Z'): la sesión de MySQL también debe estar en UTC,
+// si no, los TIMESTAMP llegan con el desfase horario del servidor (Perú = UTC-5).
+pool.on('connection', (connection) => {
+  connection.query("SET time_zone = '+00:00'");
+});
+
 /**
  * Ejecuta una consulta parametrizada y devuelve solo las filas.
  * @param {string} sql   Consulta con placeholders `?`

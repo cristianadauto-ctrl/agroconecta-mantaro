@@ -1,8 +1,8 @@
 import * as authService from '../services/auth.service.js';
 
 export async function register(req, res) {
-  const { nombre, email, password } = req.body;
-  const result = await authService.register({ nombre, email, password });
+  const { nombre, email, password, rol } = req.body;
+  const result = await authService.register({ nombre, email, password, rol });
   res.status(201).json({ ok: true, data: result });
 }
 
