@@ -214,6 +214,24 @@ async function main() {
     esperar(!res.headers.get('x-powered-by'), 'expone X-Powered-By');
   });
 
+  await caso('CP-19', 'Datos con formato inválido devuelven 400, nunca 500', async () => {
+    const item = { loteId: 1, cantidadKg: 1 };
+    const pedidosInvalidos = [
+      { items: [item], nota: 123 },
+      { items: [item], nota: 'x'.repeat(256) },
+      { items: [{ ...item, cantidadKg: 'Infinity' }] },
+      { items: [{ ...item, cantidadKg: 0.001 }] },
+      { items: [item, null] },
+    ];
+    const estados = [];
+    for (const body of pedidosInvalidos) estados.push((await call('POST', '/pedidos', { token: comprador, body })).status);
+    estados.push((await call('PATCH', '/pedidos/1/estado', { token: comprador, body: { estado: 'constructor' } })).status);
+    const registro = { nombre: 'x'.repeat(500), email: `largo${Date.now()}@demo.pe`, password: 'Demo2026!' };
+    estados.push((await call('POST', '/auth/register', { body: registro })).status);
+    esperar(estados.every((s) => s === 400), `estados ${estados}`);
+    return estados.join(',');
+  });
+
   console.table(resultados);
   const fallidos = resultados.filter((r) => r.estado.includes('falla')).length;
   console.log(`\n${resultados.length - fallidos}/${resultados.length} casos aprobados`);

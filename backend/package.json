@@ -2,7 +2,7 @@
   "name": "backend",
   "version": "0.1.0",
   "private": true,
-  "description": "API REST genérica (Express + MySQL + JWT) — boilerplate base",
+  "description": "API REST de AgroConecta Mantaro (Express + MySQL + JWT)",
   "type": "module",
   "main": "server.js",
   "engines": {

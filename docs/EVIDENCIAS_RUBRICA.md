@@ -11,7 +11,7 @@
 | **CG04N2** | Ciudadanía y desarrollo | Botón **A+** (texto grande); `/privacidad` (Ley 29733); consentimiento en el registro; la página QR no expone datos personales; usuarios demo ficticios | [`PROYECTO_TI.md`](PROYECTO_TI.md) §4 (actores, riesgos éticos, medidas) |
 | **CG05N2** | Manejo de información | `/admin` → indicadores, gráficos y **reporte CSV**; trazabilidad por lote | [`backend/services/indicadores.service.js`](../backend/services/indicadores.service.js) |
 | **CE01N2** | Matemática en la ingeniería | `/simulador`: modelo de ingreso neto por canal, 3 escenarios, **precio de equilibrio**; `/admin`: demanda diaria, días de cobertura, rotación, tasa de aceptación | [`MODELO_CUANTITATIVO.md`](MODELO_CUANTITATIVO.md) |
-| **CES01N2** | Desarrollo de software | Prototipo web funcional por rol; 19 pruebas automatizadas aprobadas | README §0.4 (requerimientos funcionales) y [`PROYECTO_TI.md`](PROYECTO_TI.md) §2 (no funcionales); [`backend/scripts/test-api.js`](../backend/scripts/test-api.js) |
+| **CES01N2** | Desarrollo de software | Prototipo web funcional por rol; 20 pruebas automatizadas aprobadas | README §0.4 (requerimientos funcionales) y [`PROYECTO_TI.md`](PROYECTO_TI.md) §2 (no funcionales); [`backend/scripts/test-api.js`](../backend/scripts/test-api.js) |
 | **CES02N2** | Gestión de datos y analítica | Modelo relacional normalizado con FK, CHECK e índices; vista `vw_ventas`; consultas analíticas; transacciones con bloqueo de fila | [`schema.sql`](../backend/database/schema.sql), [`MODELO_CUANTITATIVO.md`](MODELO_CUANTITATIVO.md) §3 |
 | **CES03N2** | Infraestructura y redes | `/api/health`; despliegue en un solo servidor (`SERVE_FRONTEND`); cabeceras de seguridad; bloqueo tras 5 intentos fallidos; CORS restringido | [`INFRAESTRUCTURA.md`](INFRAESTRUCTURA.md) |
 | **CES04N2** | Gestión y gobierno de TI | Panel con indicadores de seguimiento (KPI) | [`PROYECTO_TI.md`](PROYECTO_TI.md) (alcance, recursos, costos, viabilidad, riesgos y controles) |
@@ -33,4 +33,4 @@
 7. **Admin** (`admin@demo.pe`):
    - Indicadores y CSV.
    - Pestaña "Integraciones": log de Open-Meteo y OSRM.
-8. **Pruebas:** ejecutar `npm run test:api` en vivo → 19/19.
+8. **Pruebas:** ejecutar `npm run test:api` en vivo → 20/20.

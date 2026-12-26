@@ -62,17 +62,23 @@ export async function getById(id, user) {
 export async function crear(compradorId, { items, nota }) {
   if (!Array.isArray(items) || items.length === 0) throw AppError.badRequest('El pedido debe tener al menos un ítem');
   for (const item of items) {
-    if (!Number.isInteger(Number(item.loteId)) || !(Number(item.cantidadKg) > 0)) {
-      throw AppError.badRequest('Cada ítem necesita loteId y cantidadKg > 0');
+    const cantidad = Number(item?.cantidadKg);
+    if (!Number.isInteger(Number(item?.loteId)) || !(cantidad >= 0.01 && cantidad <= 1_000_000)) {
+      throw AppError.badRequest('Cada ítem necesita loteId y una cantidadKg entre 0.01 y 1 000 000');
     }
   }
+  if (nota != null && (typeof nota !== 'string' || nota.length > 255)) {
+    throw AppError.badRequest('La nota debe ser un texto de hasta 255 caracteres');
+  }
+  // Siempre en el mismo orden: dos pedidos con los mismos lotes no se bloquean entre sí
+  const ordenados = items.toSorted((a, b) => a.loteId - b.loteId);
 
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
 
     const lotes = [];
-    for (const item of items) {
+    for (const item of ordenados) {
       const [[lote]] = await conn.execute(
         `SELECT l.id, l.productor_id, l.precio_kg, l.estado, p.nombre AS producto
            FROM lotes l JOIN productos p ON p.id = l.producto_id
@@ -128,7 +134,7 @@ export async function crear(compradorId, { items, nota }) {
 }
 
 export async function cambiarEstado(user, pedidoId, nuevoEstado) {
-  const regla = TRANSICIONES[nuevoEstado];
+  const regla = Object.hasOwn(TRANSICIONES, nuevoEstado) && TRANSICIONES[nuevoEstado];
   if (!regla) throw AppError.badRequest(`Estado desconocido: ${nuevoEstado}`);
 
   const conn = await pool.getConnection();

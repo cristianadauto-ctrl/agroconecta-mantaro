@@ -30,7 +30,7 @@
   | Disponible aunque falle un servicio externo | Ver INFRAESTRUCTURA §3 |
   | Seguro | Ver INFRAESTRUCTURA §4 |
   | Mantenible | Arquitectura en capas; ver CLAUDE.md |
-  | Verificable | 19 pruebas automatizadas |
+  | Verificable | 20 pruebas automatizadas |
 
 ## 3. Recursos y costos estimados (piloto de 3 meses)
 

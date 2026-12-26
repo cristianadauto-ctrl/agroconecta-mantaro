@@ -28,6 +28,10 @@ export async function register({ nombre, email, password, rol }) {
     throw AppError.badRequest('La contraseña debe tener al menos 8 caracteres', { field: 'password' });
   }
 
+  if (String(nombre).trim().length > 120 || normalizedEmail.length > 160) {
+    throw AppError.badRequest('El nombre o el email es demasiado largo');
+  }
+
   const existing = await query('SELECT id FROM usuarios WHERE email = ?', [normalizedEmail]);
   if (existing.length > 0) throw AppError.conflict('El email ya está registrado');
 

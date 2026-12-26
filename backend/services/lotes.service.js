@@ -48,12 +48,15 @@ export async function getById(id) {
   return rows[0];
 }
 
-function validarLote({ productoId, zonaId, cantidadKg, precioKg, fechaCosecha }) {
+function validarLote({ productoId, zonaId, cantidadKg, precioKg, fechaCosecha, variedad, descripcion }) {
   const errores = {};
   if (!Number.isInteger(Number(productoId))) errores.productoId = 'Producto inválido';
   if (!Number.isInteger(Number(zonaId))) errores.zonaId = 'Zona inválida';
   if (!(toNumber(cantidadKg) > 0) || toNumber(cantidadKg) > 1_000_000) errores.cantidadKg = 'Cantidad debe ser mayor a 0';
   if (!(toNumber(precioKg) > 0) || toNumber(precioKg) > 1000) errores.precioKg = 'Precio por kg debe ser mayor a 0';
+  for (const [campo, valor, max] of [['variedad', variedad, 60], ['descripcion', descripcion, 255]]) {
+    if (valor != null && (typeof valor !== 'string' || valor.length > max)) errores[campo] = `Debe ser un texto de hasta ${max} caracteres`;
+  }
   const fecha = new Date(`${fechaCosecha}T00:00:00`);
   if (Number.isNaN(fecha.getTime())) errores.fechaCosecha = 'Fecha de cosecha inválida';
   else if (fecha > new Date()) errores.fechaCosecha = 'La fecha de cosecha no puede ser futura';

@@ -25,6 +25,12 @@ function normalizeError(err) {
   if (err.code === 'ER_DUP_ENTRY') {
     return AppError.conflict('El registro ya existe');
   }
+  if (['ER_DATA_TOO_LONG', 'ER_WARN_DATA_OUT_OF_RANGE', 'ER_CHECK_CONSTRAINT_VIOLATED', 'ER_TRUNCATED_WRONG_VALUE'].includes(err.code)) {
+    return AppError.badRequest('Algún dato no tiene el formato o el tamaño permitido');
+  }
+  if (err.code === 'ER_LOCK_DEADLOCK') {
+    return AppError.conflict('Otra operación usó los mismos datos. Inténtalo de nuevo');
+  }
   if (['ECONNREFUSED', 'PROTOCOL_CONNECTION_LOST', 'ER_ACCESS_DENIED_ERROR', 'ER_BAD_DB_ERROR'].includes(err.code)) {
     return new AppError(503, 'Base de datos no disponible', { code: 'DB_UNAVAILABLE' });
   }

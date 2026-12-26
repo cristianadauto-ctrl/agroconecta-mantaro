@@ -1,11 +1,18 @@
 # AgroConecta Mantaro
 
-> **Equipo:** [Nombre del equipo] · **Track:** Intermedio — Integración de sistemas · **Reto:** Agroconecta Mantaro
-> III Hackathon en Ingeniería de Sistemas y Computación 2026 — UPLA
+[![Pruebas](https://github.com/cristianadauto-ctrl/agroconecta-mantaro/actions/workflows/pruebas.yml/badge.svg)](https://github.com/cristianadauto-ctrl/agroconecta-mantaro/actions/workflows/pruebas.yml)
+
+> Proyecto de equipo para la III Hackathon en Ingeniería de Sistemas y Computación 2026 de la UPLA. Track Intermedio (integración de sistemas), reto Agroconecta Mantaro.
 
 Plataforma web (mobile-first) que conecta a **productores del Valle del Mantaro** con **compradores** (mercados, restaurantes, bodegas): publicación de lotes, pedidos con control de inventario, **trazabilidad por QR**, **precios de referencia oficiales de MIDAGRI** y **alerta de heladas** por zona.
 
-**Demo:** [enlace a video / presentación] · **Plan del equipo:** [`docs/PLAN_HACKATHON.md`](docs/PLAN_HACKATHON.md) · **Evidencias por competencia (rúbrica):** [`docs/EVIDENCIAS_RUBRICA.md`](docs/EVIDENCIAS_RUBRICA.md)
+| Oferta de lotes | Trazabilidad por QR |
+|---|---|
+| <img src="docs/capturas/oferta.webp" alt="Lista de lotes con precio, zona y stock" width="260"> | <img src="docs/capturas/trazabilidad.webp" alt="Origen e historial de un lote" width="260"> |
+
+Capturas con datos de demostración.
+
+**Plan del equipo:** [`docs/PLAN_HACKATHON.md`](docs/PLAN_HACKATHON.md) · **Evidencias por competencia (rúbrica):** [`docs/EVIDENCIAS_RUBRICA.md`](docs/EVIDENCIAS_RUBRICA.md)
 
 | Documento | Contenido |
 |-----------|-----------|
@@ -13,7 +20,7 @@ Plataforma web (mobile-first) que conecta a **productores del Valle del Mantaro*
 | [`docs/MODELO_CUANTITATIVO.md`](docs/MODELO_CUANTITATIVO.md) | Modelo de canales de venta, escenarios, indicadores y optimización de la base de datos |
 | [`docs/INFRAESTRUCTURA.md`](docs/INFRAESTRUCTURA.md) | Topología, despliegue, disponibilidad y controles de seguridad |
 | [`docs/PROYECTO_TI.md`](docs/PROYECTO_TI.md) | Objetivos, alcance, costos, viabilidad, actores, ética, innovación y riesgos |
-| [`docs/PRUEBAS_FUNCIONALES.md`](docs/PRUEBAS_FUNCIONALES.md) | 19 pruebas automatizadas, 8 pruebas manuales y bugs corregidos |
+| [`docs/PRUEBAS_FUNCIONALES.md`](docs/PRUEBAS_FUNCIONALES.md) | 20 pruebas automatizadas, 8 pruebas manuales y bugs corregidos |
 | [`docs/GUIA_DEFENSA.md`](docs/GUIA_DEFENSA.md) | Preparación para la defensa individual (Instrumento 4) |
 
 ---
@@ -21,7 +28,7 @@ Plataforma web (mobile-first) que conecta a **productores del Valle del Mantaro*
 ## 0. Problema, solución y alcance
 
 ### 0.1 Problema
-Junín es una de las principales regiones que abastecen de papa a Lima: el **04/12/2026** aportó **552 t de las 2,095 t** de papa que ingresaron al Gran Mercado Mayorista de Lima (MIDAGRI-SISAP). Ese mismo día la papa Yungay se cotizó a **S/ 3.58/kg** en el mercado mayorista, con una variación de **+24.3 %** respecto al día anterior. El precio que recibe el productor en chacra es menor, porque se descuentan el transporte y la intermediación. *(Pendiente para el rol de Análisis: añadir el precio en chacra de Junín desde el SIEA o la DRA Junín.)* El pequeño productor vende sin saber cuánto vale su producto en el mercado, y el comprador no puede verificar de dónde viene lo que compra.
+Junín es una de las principales regiones que abastecen de papa a Lima: el **04/12/2026** aportó **552 t de las 2,095 t** de papa que ingresaron al Gran Mercado Mayorista de Lima (MIDAGRI-SISAP). Ese mismo día la papa Yungay se cotizó a **S/ 3.58/kg** en el mercado mayorista, con una variación de **+24.3 %** respecto al día anterior. El precio que recibe el productor en chacra es menor, porque se descuentan el transporte y la intermediación. El pequeño productor vende sin saber cuánto vale su producto en el mercado, y el comprador no puede verificar de dónde viene lo que compra.
 
 Fuentes:
 - MIDAGRI-DGESEP-DEIA, *Boletín diario PAPA: comercialización, abastecimiento y precios*, 04/12/2026 — [sisap-papa-04dic26.pdf](https://siea.midagri.gob.pe/files/datos_estadisticas/diarias/papa/2026/12/sisap-papa-04dic26.pdf)
@@ -95,7 +102,7 @@ Decisiones clave:
 > Los precios MIDAGRI son **mayoristas en Lima** (no son precios en chacra). La app los muestra como referencia, con su fecha y su fuente.
 
 ### 0.7 Pruebas y validación
-**19/19 casos automatizados aprobados** (`npm run test:api`). Incluyen:
+**20/20 casos automatizados aprobados** (`npm run test:api`). GitHub Actions los repite en cada cambio. Incluyen:
 - Concurrencia: 2 pedidos simultáneos que juntos superan el stock; solo uno pasa.
 - La fórmula del simulador, verificada a mano.
 - El bloqueo por fuerza bruta en el login.
@@ -174,7 +181,7 @@ npm run dev                 # http://localhost:5173
 
 # 3. Pruebas (con el backend corriendo)
 cd backend
-npm run test:api            # 19 casos funcionales
+npm run test:api            # 20 casos funcionales
 ```
 
 ### Usuarios de demostración (ficticios)
@@ -251,11 +258,7 @@ El equipo revisó el código generado, debe poder explicarlo y asume la responsa
 
 ## 6. Equipo y aportes
 
-Resumen aquí; el detalle verificable está en [`docs/MATRIZ_APORTES.md`](docs/MATRIZ_APORTES.md).
-
-| Integrante | Rol principal / secundario | Aporte principal |
-|------------|----------------------------|------------------|
-| [Nombre] | [Coordinación / Presentación] | [Descripción] |
+Los roles y el reparto de entregables están en [`docs/MATRIZ_APORTES.md`](docs/MATRIZ_APORTES.md).
 
 ## 7. Bibliotecas, datos y fuentes de terceros
 
@@ -280,6 +283,4 @@ Resumen aquí; el detalle verificable está en [`docs/MATRIZ_APORTES.md`](docs/M
 | Evidencia de integración de servicios | README §0.6 + `/admin` | ✅ |
 | Pruebas funcionales documentadas | `docs/PRUEBAS_FUNCIONALES.md` | ✅ |
 | Repositorio + README con instrucciones | README §2 | ✅ |
-| Presentación para la demostración | [enlace] | ⬜ |
-| Funciones y aportes de cada integrante | `docs/MATRIZ_APORTES.md` | ⬜ |
 | Declaración de herramientas, fuentes, bibliotecas, datos e IA | README §4, §5, §7 + `BITACORA_IA.md` | ✅ |

@@ -30,8 +30,9 @@ Script: [`backend/scripts/test-api.js`](../backend/scripts/test-api.js). Se ejec
 | CP-16 | HU-08 | Seguridad | CSV de ventas como admin y como comprador | 200 `text/csv` / 403 | 38 filas; comprador 403 | ✅ |
 | CP-17 | RNF | Seguridad | 6 logins fallidos seguidos | 401 ×5 y luego 429 | 401,401,401,401,401,429 | ✅ |
 | CP-18 | RNF | Seguridad | Cabeceras HTTP | `X-Frame-Options`, `nosniff`, sin `X-Powered-By` | OK | ✅ |
+| CP-19 | RNF | Validación | Datos con formato inválido (nota numérica, cantidad infinita, nombre demasiado largo, estado inexistente) | 400 en todos, nunca 500 | OK | ✅ |
 
-**Resultado: 19/19 aprobados.**
+**Resultado: 20/20 aprobados.**
 
 Además se probó a mano el **modo de despliegue en un solo servidor** (`SERVE_FRONTEND=true`, `NODE_ENV=production`, puerto 4100):
 - `/` y `/t/<código>` devuelven la app.
